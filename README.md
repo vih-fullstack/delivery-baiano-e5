@@ -27,6 +27,8 @@ Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
 Scrum Master da Sprint 2: Andressa Santos Nascimento.
 
+Scrum Master da Sprint 3: Márcio Vinicius Esteves Reis
+
 ## Regras da Dona Ju
 
 - O delivery recebe pedidos das 11h às 22h.
