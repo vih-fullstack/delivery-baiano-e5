@@ -1,3 +1,37 @@
+## Aula 24 — S3-03: Cadastro e Login
+
+Data dos testes: 02/12/2026
+Ambiente: Node.js, Express, bcryptjs e JWT.  
+Scrum Master: Integrante 3 (Márcio Vinicius)
+
+| # | Requisição | Resultado | Status |
+|---|---|---|---|
+| 1 | POST /auth/cadastro válido | 201 Created | Aprovado |
+| 2 | POST /auth/cadastro com e-mail duplicado | 400 Bad Request | Aprovado |
+| 3 | POST /auth/cadastro com perfil admin | 201, perfil cliente | Aprovado |
+| 4 | POST /auth/cadastro com senha curta | 400 Bad Request | Aprovado |
+| 5 | POST /auth/login com senha correta | 200 OK + JWT | Aprovado |
+| 6 | POST /auth/login com senha incorreta | 401 Unauthorized | Aprovado |
+| 7 | GET /auth/eu sem token | 401 Unauthorized | Aprovado |
+| 8 | GET /auth/eu com token válido | 200 OK | Aprovado |
+
+### Verificação de armazenamento seguro
+
+Foram analisados três registros em data/usuarios.json.
+
+- Os três registros contêm senhaHash com prefixo bcrypt.
+- Nenhum registro possui a propriedade senha em texto puro.
+- As respostas HTTP de cadastro e identificação do usuário
+  não expuseram a senha nem o hash.
+
+### Conclusão
+
+Os oito cenários funcionais previstos para a Aula 24
+foram validados com sucesso no ambiente local.
+
+A autenticação utiliza bcrypt para conferir senhas e JWT
+para identificar usuários nas rotas protegidas.
+
 # Requisições da API (Aula 16)
 Ligar o servidor: `npm run api`. Testar em outro terminal, no Git Bash.
 | # | Requisição | Esperado | Deu certo? |
