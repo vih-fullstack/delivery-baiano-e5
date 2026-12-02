@@ -2,6 +2,12 @@
 
 ## 1. Objetivo
 
+**Regras verificáveis:**
+- Toda nova rota deverá ter suas permissões registradas
+  em `docs/matriz-permissoes.md` antes do merge.
+- Toda alteração de preços deverá registrar o usuário
+  responsável e a data da operação.
+
 Estabelecer regras para proteger os dados dos clientes, garantir a integridade dos pedidos e manter a disponibilidade do sistema Delivery Baiano E5. A aplicação deverá observar os princípios de confidencialidade, integridade, disponibilidade, autenticidade e não repúdio.
 
 ## 2. Perfis e permissões
