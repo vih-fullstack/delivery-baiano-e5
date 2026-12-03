@@ -1,11 +1,12 @@
 import { Router } from "express";
 import * as controller from "../controllers/authController.js";
 import { autenticar } from "../middlewares/autenticar.js";
+import { validarCadastro, validarLogin } from "../middlewares/validar.js";
 
 const rotas = Router();
 
-rotas.post("/auth/cadastro", controller.cadastro);
-rotas.post("/auth/login", controller.login);
+rotas.post("/auth/cadastro", validarCadastro, controller.cadastro);
+rotas.post("/auth/login", validarLogin, controller.login);
 rotas.get("/auth/eu", autenticar , controller.eu); // Só com token
 
 export default rotas;
