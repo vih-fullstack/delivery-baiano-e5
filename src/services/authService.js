@@ -1,3 +1,4 @@
+
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import * as repositorio from "../repositories/usuarioArquivoRepository.js";
@@ -5,14 +6,20 @@ import { SEGREDO_JWT, VALIDADE_TOKEN } from "../config/auth.js";
 import { ErroValidacao, ErroNaoAutenticado } from "../erros.js";
 
 const CUSTO = 10;
+const PERFIS = ["cliente", "cozinha", "admin"];
 
 // A senhaHash nunca sai da API
 function semSenha({ senhaHash, ...usuario }) {
     return usuario;
 }
 
-// Cria a conta com perfil cliente
-export async function cadastrar({ nome, email, telefone, senha }) {
+// Cria a conta e a senha vira hash. Pelo site, o perfil é sempre cliente:
+// só o src/criar-usuario.js, no terminal, cria cozinha e admin
+export async function cadastrar({ nome, email, telefone, senha }, perfil = "cliente") {
+    if (!PERFIS.includes(perfil)) {
+        throw new ErroValidacao("perfil inválido");
+    }
+
     if (!nome || !email) {
         throw new ErroValidacao("informe nome e e-mail");
     }
@@ -32,7 +39,7 @@ export async function cadastrar({ nome, email, telefone, senha }) {
         email,
         telefone,
         senhaHash,
-        perfil: "cliente"
+        perfil
     });
 
     return semSenha(usuario);
