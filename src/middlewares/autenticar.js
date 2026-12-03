@@ -7,7 +7,7 @@ import { ErroNaoAutenticado } from "../erros.js";
 export function autenticar(req, res, next) {
     const [tipo, token] = (req.headers.authorization ?? "").split(" ");
     if (tipo !== "Bearer" || !token) {
-        throw new ErrorNaoAutenticado("faça login para continuar");
+        throw new ErroNaoAutenticado("faça login para continuar");
     }
     try {
         req.usuario = jwt.verify(token, SEGREDO_JWT); // { id, perfil, iat, exp}
