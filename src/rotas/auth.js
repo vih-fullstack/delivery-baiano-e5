@@ -8,4 +8,4 @@ rotas.post("/auth/cadastro", controller.cadastro);
 rotas.post("/auth/login", controller.login);
 rotas.get("/auth/eu", autenticar , controller.eu); // Só com token
 
-export default rotasAuth;
+export default rotas;
