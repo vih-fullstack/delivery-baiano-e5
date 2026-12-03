@@ -55,3 +55,51 @@ curl -i -X POST localhost:3000/pedidos \
 curl -i -X PATCH localhost:3000/pedidos/1/status \
 -H "Content-Type: application/json" \
 -d '{"status":"saiu para entrega"}'
+
+## Perfis e ataques (Aula 25)
+
+Equipe 5 - Delivery Baiano
+Data: 03/12/2026
+
+As requisições foram realizadas utilizando o Git Bash
+e a API local do projeto.
+
+| # | Requisição | Esperado | Deu certo? |
+|---|---|---|---|
+| P1 | POST /pedidos sem token | 401 | Sim - 401, faça login para continuar |
+| P2 | POST /pedidos com token da Joana | 201 | Sim - pedido criado com usuarioId 3 |
+| P3 | POST /pedidos com token da cozinha | 403 | Sim - perfil sem permissão |
+| P4 | GET /pedidos/meus com token da Joana | 200 | Sim - retornou apenas o pedido dela |
+| P5 | GET /pedidos/1 com token do Carlos | 403 | Sim - esse pedido não é seu |
+| P6 | GET /pedidos/1 com token da cozinha | 200 | Sim - retornou o pedido |
+| P7 | GET /pedidos com token da Joana | 403 | Sim - acesso negado |
+| P8 | GET /pedidos com token da cozinha | 200 | Sim - retornou a fila |
+| P9 | PATCH /pedidos/1/status com token da Joana | 403 | Sim - acesso negado |
+| P10 | PATCH /pedidos/1/status com token da cozinha | 200 | Sim - status alterado para em preparo |
+| P11 | GET /relatorios/pedidos.csv com token da cozinha | 403 | Sim - acesso negado |
+| P12 | GET /relatorios/pedidos.csv com token da Ju | 200 | Sim - retornou o CSV |
+| A1 | Login com tentativa de injeção SQL | 401 | Sim - e-mail ou senha inválidos |
+| A2 | Cadastro com script no nome | 400 | Sim - nome inválido |
+| A3 | Cadastro com e-mail sem arroba | 400 | Sim - e-mail inválido |
+| A4 | Pedido com itens contendo null | 400 | Sim - item inválido |
+| A5 | Pedido com quantidade em formato de texto | 400 | Sim - quantidade inválida |
+| A6 | Cadastro com perfil admin no corpo | 201 | Sim - usuário criado como cliente |
+| A7 | Login com objeto no campo e-mail | 401 | Sim - e-mail ou senha inválidos |
+| A8 | Pedido com fórmula HYPERLINK no nome | 400 | Sim - nome do cliente inválido |
+
+### Observações
+
+Durante o teste P1, encontramos um erro de digitação
+no middleware de autenticação que retornava 500 em vez
+de 401. Corrigimos o nome da classe ErroNaoAutenticado
+e repetimos o teste com sucesso.
+
+Os testes A4, A5 e A8 precisaram ser repetidos após
+gerarmos novamente o token da Joana.
+
+### Resultado final
+
+- Testes de permissões: 12 de 12 aprovados.
+- Testes de segurança: 8 de 8 aprovados.
+- Total: 20 de 20 aprovados.
+- Nenhum erro 500 nos resultados finais.
