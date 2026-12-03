@@ -4,6 +4,7 @@ import path from "node:path";
 import rotasProdutos from "./rotas/produtos.js";
 import rotasPedidos from "./rotas/pedidos.js";
 import rotasAuth from "./rotas/auth.js";
+import rotasRelatorios from "./rotas/relatorios.js";
 
 import {
     ErroValidacao,
@@ -30,6 +31,7 @@ app.use(express.static(path.join(import.meta.dirname, "..", "public")));
 app.use(rotasProdutos);
 app.use(rotasPedidos);
 app.use(rotasAuth);
+app.use(rotasRelatorios);
 
 // Rota não encontrada
 app.use((req, res, next) => {
