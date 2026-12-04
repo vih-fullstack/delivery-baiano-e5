@@ -5,6 +5,7 @@ import rotasProdutos from "./rotas/produtos.js";
 import rotasPedidos from "./rotas/pedidos.js";
 import rotasAuth from "./rotas/auth.js";
 import rotasRelatorios from "./rotas/relatorios.js";
+import { auditar } from "./middlewares/auditar.js";
 
 import {
     ErroValidacao,
@@ -20,6 +21,9 @@ app.use((req, res, next) => {
     console.log(`${req.method} ${req.url}`);
     next();
 });
+
+// Auditoria de acessos - LGPD / NF03
+app.use(auditar);
 
 // Leitura de JSON
 app.use(express.json());
