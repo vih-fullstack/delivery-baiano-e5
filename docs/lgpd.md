@@ -101,3 +101,37 @@ As senhas, os hashes, os tokens de acesso e o segredo JWT não devem ser compart
 Os dados pessoais dos clientes também não devem ser divulgados em prints, grupos de WhatsApp ou planilhas sem autorização e necessidade.
 
 Os arquivos que possuem informações pessoais e o arquivo .env não devem ser enviados ao GitHub. Cada integrante deve respeitar as permissões de acesso e a política de segurança da equipe.
+
+## 5. Consentimento
+
+O cliente precisa aceitar o aviso de privacidade para realizar o cadastro. O aviso está disponível em /privacidade.html.
+
+O sistema guarda a versão do aviso e a data do aceite como comprovante do consentimento.
+
+As contas da cozinha e da administração não precisam desse consentimento, pois possuem como base legal o contrato de trabalho.
+
+## 6. Excluir a conta
+
+O cliente pode excluir sua própria conta pela rota DELETE /auth/conta.
+
+O nome é substituído por "Cliente removido", o e-mail e o telefone ficam como null, e o hash da senha e o consentimento são removidos.
+
+Os pedidos permanecem armazenados sem o nome do cliente, pois os valores são necessários para a contabilidade.
+
+A exclusão acontece no momento da solicitação. Após a exclusão, o login retorna o erro 401. O cliente poderá realizar um novo cadastro utilizando o mesmo e-mail.
+
+## 7. Auditoria
+
+| Campo | Exemplo | Por que guardar |
+|---|---|---|
+| em | 2026-12-04T14:00:00Z | Identificar o horário do acesso |
+| usuarioId | 6 | Identificar quem realizou a ação |
+| caminho | /auth/conta | Identificar a rota acessada |
+| status | 200 | Verificar o resultado da requisição |
+| ip | ::1 | Identificar a origem do acesso |
+
+**O que nunca entra na auditoria:** senhas, tokens, dados sensíveis e o corpo completo das requisições.
+
+**Quem pode ler:** somente a administração autorizada.
+
+**Por quanto tempo fica:** 6 meses, conforme o guia da atividade.
