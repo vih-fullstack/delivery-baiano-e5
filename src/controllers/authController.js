@@ -17,3 +17,9 @@ export async function eu(req, res) {
     const usuario = await servico.buscarUsuario(req.usuario.id);
     res.json(usuario);
 }
+
+// DELETE /auth/conta
+export async function excluirConta(req, res) {
+    const resposta = await servico.excluirConta(req.usuario.id);
+    res.json(resposta);
+}
