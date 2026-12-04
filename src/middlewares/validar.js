@@ -29,7 +29,18 @@ export function validarCadastro(req, res, next) {
         throw new ErroValidacao("a senha precisa ser um texto de até 72 caracteres");
     }
 
-    req.body = { nome, email, telefone: telefone || undefined, senha: corpo.senha };
+    if (corpo.aceitouPrivacidade !== true) {
+        throw new ErroValidacao("para criar a conta, aceite o aviso de privacidade");
+    }
+
+    req.body = {
+        nome,
+        email,
+        telefone: telefone || undefined,
+        senha: corpo.senha,
+        aceitouPrivacidade: true,
+    };
+
     next();
 }
 
@@ -68,11 +79,22 @@ export function validarPedido(req, res, next) {
     }
 
     for (const item of itens) {
-        if (!Number.isInteger(item?.id) || !Number.isInteger(item?.qtd) || item.qtd < 1 || item.qtd > 50) {
+        if (
+            !Number.isInteger(item?.id) ||
+            !Number.isInteger(item?.qtd) ||
+            item.qtd < 1 ||
+            item.qtd > 50
+        ) {
             throw new ErroValidacao("cada item precisa de id e qtd inteiros, qtd de 1 a 50");
         }
     }
 
-    req.body = { cliente, bairro, hora, itens: itens.map(({ id, qtd }) => ({ id, qtd })) };
+    req.body = {
+        cliente,
+        bairro,
+        hora,
+        itens: itens.map(({ id, qtd }) => ({ id, qtd }))
+    };
+
     next();
 }
