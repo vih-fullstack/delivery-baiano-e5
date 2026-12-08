@@ -19,14 +19,27 @@ function produtoDoCardapio(id) {
 }
 
 // Cria o pedido no nome de quem está logado, valida e grava
-export async function criarPedido({ cliente, bairro, hora, itens }, usuario) {
+export async function criarPedido({ cliente, bairro, hora, itens, cupom = "" }, usuario) {
   if (!cliente) {
     throw new ErroValidacao("informe o nome do cliente");
   }
   if (!Array.isArray(itens) || itens.length === 0) {
     throw new ErroValidacao("o pedido precisa de pelo menos um item");
   }
-  const pedido = new Pedido(bairro, hora);
+
+  const pedidosAnteriores = await repositorio.listar();
+
+  const primeiraCompra = !pedidosAnteriores.some(
+    (pedido) => pedido.usuarioId === usuario.id
+  );
+
+  const pedido = new Pedido(
+    bairro,
+    hora,
+    cupom,
+    primeiraCompra
+  );
+
   for (const item of itens) {
     pedido.adicionarItem(produtoDoCardapio(item.id), item.qtd);
   }

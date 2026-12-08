@@ -172,3 +172,80 @@ test("JWT de conta excluída não acessa rotas protegidas", async () => {
 
   assert.equal(respostaUsuario.status, 401);
 })
+
+test("PRIMEIRA10 aplica desconto somente na primeira compra", async () => {
+  const email = `teste-cupom-${Date.now()}@exemplo.com`;
+  const senha = "SenhaTeste123!";
+
+  const cadastro = await fetch(url("/auth/cadastro"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json"},
+    body: JSON.stringify({
+      nome: "Cliente Cupom",
+      email,
+      senha,
+      aceitouPrivacidade: true
+    })
+  });
+
+  assert.equal(cadastro.status, 201);
+
+  const login = await fetch(url("/auth/login"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json"},
+    body: JSON.stringify({ email, senha })
+  });
+
+  assert.equal(login.status, 200);
+
+  const { token } = await login.json();
+
+  const criarPedido = () => fetch(url("/pedidos"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      cliente: "Cliente Cupom",
+      bairro: "Barra",
+      hora: 12,
+      itens: [{ id: 1, qtd: 3 }],
+      cupom: "PRIMEIRA10"
+    })
+  });
+
+  const primeiraResposta = await criarPedido();
+  assert.equal(primeiraResposta.status, 201);
+
+  const primeiroPedido = await primeiraResposta.json();
+  assert.equal(primeiroPedido.total, 4083);
+
+  const segundaResposta = await criarPedido();
+  assert.equal(segundaResposta.status, 201);
+
+  const segundoPedido = await segundaResposta.json();
+  assert.equal(segundoPedido.total, 4470);
+
+  const terceiraResposta = await fetch(url("/pedidos"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      cliente: "Cliente Cupom",
+      bairro: "Barra",
+      hora: 12,
+      itens: [{ id: 1, qtd: 3 }],
+      cupom: "PRIMEIRA10",
+      primeiraCompra: true
+    })
+  });
+
+  assert.equal(terceiraResposta.status, 201)
+
+  const terceiroPedido = await terceiraResposta.json();
+
+  assert.equal(terceiroPedido.total, 4470);
+});
