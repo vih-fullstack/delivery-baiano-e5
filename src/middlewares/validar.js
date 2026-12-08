@@ -64,6 +64,9 @@ export function validarPedido(req, res, next) {
     const cliente = texto(corpo.cliente);
     const bairro = texto(corpo.bairro);
     const { hora, itens } = corpo;
+    const cupom = typeof corpo.cupom === "string"
+      ? corpo.cupom.trim()
+      : "";
 
     if (!NOME.test(cliente)) {
         throw new ErroValidacao("nome do cliente inválido: só letras, de 2 a 80");
@@ -93,7 +96,8 @@ export function validarPedido(req, res, next) {
         cliente,
         bairro,
         hora,
-        itens: itens.map(({ id, qtd }) => ({ id, qtd }))
+        itens: itens.map(({ id, qtd }) => ({ id, qtd })),
+        cupom
     };
 
     next();
