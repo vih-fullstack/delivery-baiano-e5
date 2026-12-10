@@ -3,7 +3,7 @@
 import Produto from "../models/Produto.js";
 import Pedido from "../models/Pedido.js";
 import { buscarProduto } from "../dados/cardapio.js";
-import * as repositorio from "../repositories/pedidoArquivoRepository.js";
+import * as repositorio from "../repositories/pedidoPgRepository.js";
 import { ErroValidacao, ErroNaoEncontrado, ErroSemPermissao } from "../erros.js";
 
 // Os status que um pedido pode ter, na ordem
