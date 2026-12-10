@@ -1,180 +1,284 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Delivery Ju - Fazer Pedido</title>
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <header>
-      <h1>Fazer pedido</h1>
-
-      <nav>
-        <ul>
-          <li><a href="index.html">Voltar para o cardápio</a></li>
-        </ul>
-      </nav>
-    </header>
-
-    <main>
-      <form action="/pedidos" method="post">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fazer pedido | Delivery Dona Ju</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden] { display: none !important; }
+    form + form { margin-top: 20px; }
+    fieldset { min-width: 0; }
+    form input[type="checkbox"] { width: auto; }
+    form button:disabled { opacity: .6; cursor: not-allowed; }
+    .mensagem { overflow-wrap: anywhere; }
+    .erro { color: #a00021; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fazer pedido</h1>
+    <nav aria-label="Menu">
+      <ul><li><a href="index.html">Voltar para o cardápio</a></li></ul>
+    </nav>
+  </header>
+  <main>
+    <noscript><p>Ative o JavaScript para entrar e fazer um pedido.</p></noscript>
+    <section id="conta" aria-label="Acesso à conta">
+      <form id="cadastro" method="post">
         <fieldset>
-          <legend>Seus dados</legend>
-
-          <p>
-            <label for="nome">Nome</label>
-            <input type="text" id="nome" name="nome" required />
-          </p>
-
-          <p>
-            <label for="telefone">Telefone</label>
-            <input
-              type="tel"
-              id="telefone"
-              name="telefone"
-              pattern="[0-9]{10,11}"
-              minlength="10"
-              maxlength="11"
-              inputmode="numeric"
-              placeholder="71999999999"
-              title="Informe um telefone com 10 ou 11 números."
-              required
-            />
-          </p>
+          <legend>Criar conta</legend>
+          <p><label for="nome-cadastro">Nome</label>
+            <input id="nome-cadastro" name="nome" autocomplete="name" required minlength="2" maxlength="80"></p>
+          <p><label for="email-cadastro">E-mail</label>
+            <input id="email-cadastro" name="email" type="email" autocomplete="email" required maxlength="120"></p>
+          <p><label for="telefone">Telefone com DDD (opcional)</label>
+            <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel"></p>
+          <p><label for="senha-cadastro">Senha (8 a 72 caracteres)</label>
+            <input id="senha-cadastro" name="senha" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></p>
+          <p><label><input name="privacidade" type="checkbox" required> Aceito o aviso de privacidade</label>
+            <a href="privacidade.html" target="_blank" rel="noopener">Ler o aviso de privacidade (nova aba)</a></p>
+          <button type="submit" disabled>Criar conta</button>
         </fieldset>
-
+        <p id="msg-cadastro" class="mensagem" role="status" aria-live="polite"></p>
+      </form>
+      <form id="login" method="post">
+        <fieldset>
+          <legend>Entrar</legend>
+          <p><label for="email-login">E-mail</label>
+            <input id="email-login" name="email" type="email" autocomplete="username" required></p>
+          <p><label for="senha-login">Senha</label>
+            <input id="senha-login" name="senha" type="password" autocomplete="current-password" required maxlength="72"></p>
+          <button type="submit" disabled>Entrar</button>
+        </fieldset>
+        <p id="msg-login" class="mensagem" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section id="area-pedido" aria-label="Pedido" hidden>
+      <form id="pedido" method="post">
+        <p id="cliente"></p>
         <fieldset>
           <legend>Entrega</legend>
-
-          <p>
-            <label for="bairro">Bairro</label>
+          <p><label for="bairro">Bairro</label>
             <select id="bairro" name="bairro" required>
               <option value="">Escolha seu bairro</option>
-              <option value="rio-vermelho">Rio Vermelho (taxa R$ 5,00)</option>
-              <option value="barra">Barra (taxa R$ 6,00)</option>
-              <option value="pituba">Pituba (taxa R$ 7,00)</option>
-              <option value="itapua">Itapuã (taxa R$ 9,00)</option>
-            </select>
-          </p>
-
-          <p>
-            <label for="endereco">Endereço (rua, número e complemento)</label>
-            <textarea
-              id="endereco"
-              name="endereco"
-              rows="2"
-              required
-            ></textarea>
-          </p>
+              <option value="Rio Vermelho">Rio Vermelho (taxa R$ 5,00)</option>
+              <option value="Barra">Barra (taxa R$ 6,00)</option>
+              <option value="Pituba">Pituba (taxa R$ 7,00)</option>
+              <option value="Itapuã">Itapuã (taxa R$ 9,00)</option>
+            </select></p>
         </fieldset>
-
         <fieldset>
-          <legend>Itens</legend>
-
-          <p>
-            <label for="qtd-acaraje">Acarajé (R$ 12,90)</label>
-            <input
-              type="number"
-              id="qtd-acaraje"
-              name="itens[acaraje]"
-              min="0"
-              max="20"
-              value="0"
-            />
-          </p>
-
-          <p>
-            <label for="qtd-bobo">Bobó de camarão (R$ 38,90)</label>
-            <input
-              type="number"
-              id="qtd-bobo"
-              name="itens[bobo]"
-              min="0"
-              max="20"
-              value="0"
-            />
-          </p>
-
-          <p>
-            <label for="qtd-banana">Moqueca de banana (R$ 28,00)</label>
-            <input
-              type="number"
-              id="qtd-banana"
-              name="itens[banana]"
-              min="0"
-              max="20"
-              value="0"
-            />
-          </p>
-
-          <p>
-            <label for="qtd-caruru">Caruru Baiano (R$ 28,00)</label>
-            <input
-              type="number"
-              id="qtd-caruru"
-              name="itens[caruru]"
-              min="0"
-              max="20"
-              value="0"
-            />
-          </p>
-
-          <p>
-            <label for="qtd-moqueca">Moqueca Baiana de Peixe (R$ 28,00)</label>
-            <input
-              type="number"
-              id="qtd-moqueca"
-              name="itens[moqueca]"
-              min="0"
-              max="20"
-              value="0"
-            />
-          </p>
-
-          <p>
-            <label for="qtd-xinxim">Xinxim de Galinha (R$ 35,00)</label>
-            <input
-              type="number"
-              id="qtd-xinxim"
-              name="itens[xinxim]"
-              min="0"
-              max="20"
-              value="0"
-            />
-          </p>
+          <legend>Escolha os pratos</legend>
+          <p>Pedido mínimo de R$ 30,00 em pratos, sem contar a entrega. Pedidos das 11h às 22h (horário de Salvador).</p>
+          <div id="itens"></div>
+          <button id="recarregar" type="button" hidden>Tentar carregar o cardápio de novo</button>
         </fieldset>
-
-        <fieldset>
-          <legend>Pagamento</legend>
-
-          <p>
-            <label for="pagamento">Forma de pagamento (na entrega)</label>
-            <select id="pagamento" name="forma_pagamento" required>
-              <option value="">Escolha</option>
-              <option value="dinheiro">Dinheiro</option>
-              <option value="pix">Pix</option>
-            </select>
-          </p>
-
-          <p>
-            <label for="cupom">Cupom (opcional)</label>
-            <input
-              type="text"
-              id="cupom"
-              name="cupom"
-              maxlength="20"
-              placeholder="PRIMEIRA10"
-            />
-          </p>
-        </fieldset>
-
-        <button type="submit">Enviar pedido</button>
+        <p><label for="cupom">Cupom (opcional)</label>
+          <input id="cupom" name="cupom" maxlength="20" placeholder="PRIMEIRA10"></p>
+        <button id="enviar" type="submit" disabled>Enviar pedido</button>
+        <p id="msg-pedido" class="mensagem" role="status" aria-live="polite"></p>
+        <button id="sair" type="button">Sair da conta</button>
       </form>
-    </main>
+    </section>
+  </main>
+  <footer><p>Delivery Dona Ju • Comida baiana feita no dia.</p></footer>
+  <script>
+    "use strict";
+    const id = (nome) => document.getElementById(nome);
+    const cadastro = id("cadastro");
+    const login = id("login");
+    const pedido = id("pedido");
+    const dinheiro = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    let token = "";
+    let cliente = "";
 
-    <footer>
-      <p>Delivery dona Ju - Comida baiana feita no dia.</p>
-    </footer>
-  </body>
+    function avisar(alvo, texto = "", erro = false) {
+      const mensagem = id(alvo);
+      mensagem.textContent = texto;
+      mensagem.classList.toggle("erro", erro);
+    }
+
+    async function api(url, { dados, acesso } = {}) {
+      const headers = { Accept: "application/json" };
+      if (dados !== undefined) headers["Content-Type"] = "application/json";
+      if (acesso) headers.Authorization = "Bearer " + acesso;
+      let resposta;
+      try {
+        resposta = await fetch(url, {
+          method: dados === undefined ? "GET" : "POST",
+          headers,
+          body: dados === undefined ? undefined : JSON.stringify(dados),
+          cache: "no-store"
+        });
+      } catch {
+        throw new Error("Não consegui conectar. Confira se o projeto está rodando.");
+      }
+      const json = await resposta.json().catch(() => null);
+      if (!resposta.ok || json === null) {
+        const erro = new Error(json?.erro || "Resposta inesperada do servidor (HTTP " + resposta.status + ").");
+        erro.status = resposta.status;
+        throw erro;
+      }
+      return json;
+    }
+
+    function ligarFormulario(form, mensagem, enviar) {
+      const botao = form.querySelector('button[type="submit"]');
+      form.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        if (botao.disabled) return;
+        botao.disabled = true;
+        avisar(mensagem, "Aguarde...");
+        try {
+          await enviar(form.elements);
+        } catch (erro) {
+          avisar(mensagem, erro.message, true);
+        } finally {
+          botao.disabled = false;
+        }
+      });
+      botao.disabled = false;
+    }
+
+    ligarFormulario(cadastro, "msg-cadastro", async (campos) => {
+      const email = campos.email.value.trim();
+      await api("/auth/cadastro", { dados: {
+        nome: campos.nome.value.trim(),
+        email,
+        telefone: campos.telefone.value.trim(),
+        senha: campos.senha.value,
+        aceitouPrivacidade: campos.privacidade.checked
+      } });
+      cadastro.reset();
+      login.elements.email.value = email;
+      avisar("msg-cadastro", "Conta criada. Entre com seu e-mail e senha.");
+      login.elements.senha.focus();
+    });
+
+    ligarFormulario(login, "msg-login", async (campos) => {
+      const resposta = await api("/auth/login", { dados: {
+        email: campos.email.value.trim(),
+        senha: campos.senha.value
+      } });
+      if (typeof resposta.token !== "string" || !resposta.token) {
+        throw new Error("O servidor não confirmou o login.");
+      }
+      const usuario = await api("/auth/eu", { acesso: resposta.token });
+      if (usuario.perfil !== "cliente") throw new Error("Entre com uma conta de cliente para fazer um pedido.");
+      token = resposta.token;
+      cliente = usuario.nome;
+      id("cliente").textContent = "Você entrou como " + cliente + ".";
+      login.reset();
+      cadastro.reset();
+      id("conta").hidden = true;
+      id("area-pedido").hidden = false;
+      avisar("msg-cadastro");
+      avisar("msg-login");
+      id("bairro").focus();
+      await carregarCardapio();
+    });
+
+    async function carregarCardapio() {
+      id("recarregar").hidden = true;
+      id("enviar").disabled = true;
+      id("itens").replaceChildren();
+      avisar("msg-pedido", "Carregando o cardápio...");
+      try {
+        const produtos = await api("/produtos");
+        if (!Array.isArray(produtos)) throw new Error("Não foi possível ler o cardápio.");
+        const disponiveis = produtos.filter((produto) => produto.estoque > 0);
+        if (!disponiveis.length) {
+          avisar("msg-pedido", "Não há pratos disponíveis no momento.");
+          id("recarregar").hidden = false;
+          return;
+        }
+        for (const produto of disponiveis) {
+          const linha = document.createElement("p");
+          const qtd = document.createElement("input");
+          qtd.id = "qtd-" + produto.id;
+          qtd.type = "number";
+          qtd.min = 0;
+          qtd.max = Math.min(produto.estoque, 50);
+          qtd.step = 1;
+          qtd.defaultValue = "0";
+          qtd.dataset.produto = produto.id;
+          qtd.dataset.preco = produto.preco;
+          const rotulo = document.createElement("label");
+          rotulo.htmlFor = qtd.id;
+          rotulo.textContent = produto.nome + " (" + dinheiro.format(produto.preco / 100) + ")";
+          linha.append(rotulo, qtd);
+          id("itens").append(linha);
+        }
+        avisar("msg-pedido");
+        id("enviar").disabled = !token;
+      } catch (erro) {
+        avisar("msg-pedido", erro.message, true);
+        id("recarregar").hidden = false;
+      }
+    }
+
+    function voltarAoLogin(texto, erro = false) {
+      token = "";
+      cliente = "";
+      pedido.reset();
+      id("itens").replaceChildren();
+      id("area-pedido").hidden = true;
+      id("conta").hidden = false;
+      id("enviar").disabled = true;
+      avisar("msg-pedido");
+      avisar("msg-login", texto, erro);
+      login.elements.email.focus();
+    }
+
+    const horarioSalvador = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Bahia",
+      hour: "2-digit",
+      hourCycle: "h23"
+    });
+
+    pedido.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (!token || id("enviar").disabled) return;
+      const acesso = token;
+      const escolhidos = [...id("itens").querySelectorAll("input[data-produto]")]
+        .filter((campo) => Number(campo.value) > 0);
+      if (!escolhidos.length) {
+        avisar("msg-pedido", "Escolha pelo menos um prato.", true);
+        return;
+      }
+      const subtotal = escolhidos.reduce((soma, campo) =>
+        soma + Number(campo.value) * Number(campo.dataset.preco), 0);
+      if (subtotal < 3000) {
+        avisar("msg-pedido", "Escolha pelo menos R$ 30,00 em pratos.", true);
+        return;
+      }
+      const hora = Number(horarioSalvador.format(new Date()));
+      const itens = escolhidos.map((campo) => ({ id: Number(campo.dataset.produto), qtd: Number(campo.value) }));
+      id("enviar").disabled = true;
+      id("sair").disabled = true;
+      avisar("msg-pedido", "Enviando seu pedido...");
+      try {
+        const resposta = await api("/pedidos", { acesso, dados: {
+          cliente, bairro: pedido.elements.bairro.value, hora, itens,
+          cupom: pedido.elements.cupom.value.trim().toUpperCase()
+        } });
+        pedido.reset();
+        avisar("msg-pedido", "Pedido #" + resposta.id + " recebido. Total: " + dinheiro.format(resposta.total / 100) + ".");
+      } catch (erro) {
+        if (erro.status === 401) {
+          voltarAoLogin("Sua sessão terminou. Entre de novo para fazer o pedido.", true);
+        } else {
+          avisar("msg-pedido", erro.message, true);
+        }
+      } finally {
+        id("enviar").disabled = !token;
+        id("sair").disabled = false;
+      }
+    });
+
+    id("recarregar").addEventListener("click", carregarCardapio);
+    id("sair").addEventListener("click", () => voltarAoLogin("Você saiu da conta."));
+  </script>
+</body>
 </html>
