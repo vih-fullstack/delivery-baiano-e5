@@ -1,7 +1,6 @@
-
+import * as repositorio from "../repositories/usuarioPgRepository.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import * as repositorio from "../repositories/usuarioArquivoRepository.js";
 import * as pedidoRepositorio from "../repositories/pedidoArquivoRepository.js";
 import { SEGREDO_JWT, VALIDADE_TOKEN } from "../config/auth.js";
 import { ErroValidacao, ErroNaoAutenticado } from "../erros.js";
