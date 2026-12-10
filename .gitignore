@@ -4,3 +4,4 @@ node_modules/
 /projects
 data/
 script
+nginx/certs/
