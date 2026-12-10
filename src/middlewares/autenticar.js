@@ -2,7 +2,7 @@
 import jwt from "jsonwebtoken";
 import { SEGREDO_JWT } from "../config/auth.js";
 import { ErroNaoAutenticado } from "../erros.js";
-import { buscarPorId } from "../repositories/usuarioArquivoRepository.js";
+import { buscarPorId } from "../repositories/usuarioPgRepository.js";
 
 // Cabeçalho esperado: Authorization: Bearer <token>
 export async function autenticar(req, res, next) {

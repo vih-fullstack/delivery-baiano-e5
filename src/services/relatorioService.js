@@ -1,4 +1,4 @@
-import * as repositorio from "../repositories/pedidoArquivoRepository.js";
+import * as repositorio from "../repositories/pedidoPgRepository.js";
 
 function campo(valor) {
     const texto = String(valor ?? "");
