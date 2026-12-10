@@ -21,7 +21,7 @@ Requer Node.js 26.
 
 ## Situação
 
-Sprint 1 concluída. Sprint 2 em andamento, com as regras de negócio implementadas em JavaScript e os testes automatizados passando.
+Sprints 1 a 4 desenvolvidas, com regras de negócio, autenticação, banco de dados e infraestrutura Docker com HTTPS. A integração da autenticação ao formulário do site permanece pendente.
 
 Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
@@ -117,4 +117,78 @@ Na primeira vez, em cada máquina, na pasta do repositório:
     node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Cole o resultado no `JWT_SEGREDO` do `.env`. Sem o `.env`, o servidor não liga e avisa o que falta.
+
+
+## Banco de dados - Supabase
+
+A API utiliza PostgreSQL hospedado no Supabase para armazenar usuários e pedidos.
+
+1. Crie um projeto no Supabase.
+2. Configure as tabelas do banco de dados.
+3. Configure a variável DATABASE_URL no arquivo .env utilizando o Session Pooler.
+4. Teste a conexão:
+
+    node src/testar-banco.js
+
+As credenciais do banco não devem ser enviadas ao GitHub.
+
+## Docker, Nginx e HTTPS
+
+Requisitos:
+
+- Docker Desktop em execução.
+- Docker Compose.
+- OpenSSL.
+- Arquivo .env configurado.
+
+### Gerar certificado local
+
+    mkdir -p nginx/certs
+
+    MSYS_NO_PATHCONV=1 openssl req -x509 -nodes -newkey rsa:2048 -days 30 -keyout nginx/certs/chave.pem -out nginx/certs/certificado.pem -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
+O certificado é autoassinado e destinado ao ambiente de desenvolvimento.
+
+### Iniciar os containers
+
+    docker compose up -d --build
+
+### Conferir os containers
+
+    docker compose ps
+
+### Acessar o sistema
+
+- HTTPS: https://localhost:8443
+- HTTP: http://localhost:8080
+- API de produtos: https://localhost:8443/produtos
+
+O Nginx redireciona as requisições HTTP para HTTPS e encaminha as requisições para a API.
+
+### Consultar os logs
+
+    docker compose logs api
+    docker compose logs nginx
+
+### Reiniciar a API
+
+    docker compose restart api
+
+### Encerrar os containers
+
+    docker compose down
+
+### Segurança
+
+O arquivo .env e a pasta nginx/certs/ não são enviados ao GitHub.
+A API utiliza autenticação JWT e controle de acesso por perfil.
+
+### Situação atual
+
+A API está integrada ao Supabase e funciona por HTTPS.
+Os testes de cadastro, login, criação e consulta de pedidos foram realizados pelo terminal.
+Os dados permaneceram disponíveis após reiniciar o container.
+O cardápio foi testado em uma tela de celular simulada.
+
+Pendência: integrar a autenticação ao formulário de pedidos do site.
 
