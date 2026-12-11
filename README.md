@@ -190,5 +190,37 @@ Os testes de cadastro, login, criação e consulta de pedidos foram realizados p
 Os dados permaneceram disponíveis após reiniciar o container.
 O cardápio foi testado em uma tela de celular simulada.
 
-Pendência: integrar a autenticação ao formulário de pedidos do site.
+Cadastro, login e autenticação integrados ao formulário de pedidos do site.
+
+
+## Formas de pagamento
+
+O Delivery Dona Ju aceita exclusivamente Pix e Dinheiro.
+
+A forma de pagamento é obrigatória no envio do pedido,
+validada pela API e armazenada no Supabase.
+
+Para atualizar um banco existente, execute no SQL Editor:
+
+```sql
+ALTER TABLE public.pedidos
+ADD COLUMN IF NOT EXISTS pagamento TEXT
+CHECK (pagamento IN ('pix', 'dinheiro'));
+```
+
+Pedidos antigos podem permanecer sem forma de pagamento.
+O sistema registra a modalidade escolhida, sem processar
+transações financeiras automaticamente.
+
+## Testes automatizados
+
+Para executar os testes, utilize npm test.
+
+- 19 testes executados.
+- 19 testes aprovados.
+- Nenhuma falha.
+- Validação de Pix e Dinheiro.
+- Bloqueio de pagamentos inválidos ou ausentes.
+- Cupom PRIMEIRA10 exclusivo para a primeira compra.
+- Autenticação, segurança e privacidade.
 

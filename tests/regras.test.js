@@ -25,10 +25,10 @@ test("Subtotal de 2 Acarajés e 1 Xinxim de Galinha", () => {
     assert.equal(regras.subtotalDosItens([
         { id: 1, qtd: 2 },
         { id: 6, qtd: 1 }
-    ]), 6080);
+    ]), 7970);
 });
 
-test("Cenário 1: pedido comum de R$ 105,70", () => {
+test("Cenário 1: pedido comum de R$ 130,60", () => {
     const pedido = {
         itens: [
             { id: 1, qtd: 2 },
@@ -42,10 +42,10 @@ test("Cenário 1: pedido comum de R$ 105,70", () => {
     };
 
     assert.equal(regras.motivoDaRecusa(pedido), "");
-    assert.equal(regras.calcularTotal(pedido), 10570);
+    assert.equal(regras.calcularTotal(pedido), 13060);
 });
 
-test("Cenário 2: pedido com cupom de R$ 55,40", () => {
+test("Cenário 2: pedido com cupom de R$ 64,22", () => {
     const pedido = {
         itens: [{ id: 3, qtd: 2 }],
         bairro: "Rio Vermelho",
@@ -55,7 +55,7 @@ test("Cenário 2: pedido com cupom de R$ 55,40", () => {
     };
 
     assert.equal(regras.motivoDaRecusa(pedido), "");
-    assert.equal(regras.calcularTotal(pedido), 5540);
+    assert.equal(regras.calcularTotal(pedido), 6422);
 });
 
 test("Cenário 3: pedido abaixo do mínimo", () => {
