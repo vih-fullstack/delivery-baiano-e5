@@ -2,9 +2,10 @@
 // src/services/pedidoService.js - as regras do pedido, sem req e sem res
 import Produto from "../models/Produto.js";
 import Pedido from "../models/Pedido.js";
-import { buscarProduto } from "../dados/cardapio.js";
+import * as produtosRepositorio from "../repositories/produtoPgRepository.js";
+import { calcularDesconto, calcularTaxa } from "../regras.js";
 import * as repositorio from "../repositories/pedidoPgRepository.js";
-import { ErroValidacao, ErroNaoEncontrado, ErroSemPermissao } from "../erros.js";
+import { ErroValidacao, ErroNaoEncontrado, ErroNaoAutenticado, ErroSemPermissao } from "../erros.js";
 
 // Os status que um pedido pode ter
 const STATUS = [
@@ -18,65 +19,64 @@ const STATUS = [
 // Formas de pagamento aceitas
 const PAGAMENTOS = ["pix", "dinheiro"];
 
-// O prato do cardápio vira um Produto
-function produtoDoCardapio(id) {
-  const dados = buscarProduto(Number(id));
-
-  if (!dados) {
-    throw new ErroValidacao(`prato ${id} não existe`);
-  }
-
-  return new Produto(
-    dados.id,
-    dados.nome,
-    dados.preco,
-    dados.estoque,
-    dados.ativo
-  );
-}
-
-// Cria o pedido, valida e grava
-export async function criarPedido(
-  { cliente, bairro, hora, itens, cupom = "", pagamento },
-  usuario
-) {
-  if (!cliente) {
-    throw new ErroValidacao("informe o nome do cliente");
-  }
-
+function agregarItens(itens) {
   if (!Array.isArray(itens) || itens.length === 0) {
     throw new ErroValidacao("o pedido precisa de pelo menos um item");
   }
-
-  if (!PAGAMENTOS.includes(pagamento)) {
-    throw new ErroValidacao("Escolha Pix ou Dinheiro");
+  const quantidades = new Map();
+  for (const { id, qtd } of itens) {
+    if (!Number.isInteger(id) || id < 1 || id > 2147483647) throw new ErroValidacao("id do prato inválido");
+    if (!Number.isInteger(qtd) || qtd < 1) throw new ErroValidacao("quantidade inválida");
+    const total = (quantidades.get(id) ?? 0) + qtd;
+    if (total > 50) throw new ErroValidacao("o pedido permite até 50 unidades por prato");
+    quantidades.set(id, total);
   }
+  return [...quantidades].sort(([a], [b]) => a - b).map(([id, qtd]) => ({ id, qtd }));
+}
 
-  const pedidosAnteriores = await repositorio.listar();
-
-  const primeiraCompra = !pedidosAnteriores.some(
-    (pedido) => pedido.usuarioId === usuario.id
-  );
-
-  const pedido = new Pedido(
-    bairro,
-    hora,
-    cupom,
-    primeiraCompra
-  );
-
-  for (const item of itens) {
-    pedido.adicionarItem(
-      produtoDoCardapio(item.id),
-      item.qtd
-    );
+async function montarPedido({ bairro, hora, itens, cupom = "" }, usuarioId, executor) {
+  const itensAgrupados = agregarItens(itens);
+  const dados = await produtosRepositorio.buscarItens(itensAgrupados.map(({ id }) => id), executor, Boolean(executor));
+  const porId = new Map(dados.map((produto) => [produto.id, produto]));
+  const primeiraCompra = cupom === "PRIMEIRA10" && !(await repositorio.temPedido(usuarioId, executor));
+  const pedido = new Pedido(bairro, hora, cupom, primeiraCompra);
+  for (const { id, qtd } of itensAgrupados) {
+    const prato = porId.get(id);
+    if (!prato) throw new ErroValidacao(`prato ${id} não existe`);
+    pedido.adicionarItem(new Produto(prato.id, prato.nome, prato.preco, prato.estoque, prato.ativo), qtd);
   }
+  return { pedido, itensAgrupados, primeiraCompra };
+}
 
-  return repositorio.salvar({
-    cliente,
-    usuarioId: usuario.id,
-    ...pedido.paraObjeto(),
-    pagamento
+export async function cotarPedido(dados, usuario) {
+  const { pedido, primeiraCompra } = await montarPedido(dados, usuario.id);
+  const total = pedido.total();
+  const subtotal = pedido.subtotal();
+  const taxa = calcularTaxa(dados.bairro);
+  const desconto = calcularDesconto(subtotal, dados.cupom, primeiraCompra);
+  return { subtotal, taxa, desconto, total };
+}
+
+export async function criarPedido({ cliente, pagamento, totalEsperado, ...dados }, usuario) {
+  if (!cliente) throw new ErroValidacao("informe o nome do cliente");
+  if (!PAGAMENTOS.includes(pagamento)) throw new ErroValidacao("Escolha Pix ou Dinheiro");
+
+  return repositorio.emTransacao(async (executor) => {
+    // Serializa as compras da mesma conta. Produtos ficam bloqueados na ordem do ID.
+    if (!(await repositorio.bloquearCliente(usuario.id, executor))) {
+      throw new ErroNaoAutenticado("usuário não existe mais");
+    }
+    const { pedido, itensAgrupados } = await montarPedido(dados, usuario.id, executor);
+    const pedidoValidado = pedido.paraObjeto();
+    if (totalEsperado !== undefined && pedidoValidado.total !== totalEsperado) {
+      throw new ErroValidacao("o total mudou; confira a prévia do pedido novamente");
+    }
+    for (const { id, qtd } of itensAgrupados) {
+      if (!(await produtosRepositorio.baixarEstoque(id, qtd, executor))) {
+        throw new ErroValidacao(`prato ${id}: estoque insuficiente`);
+      }
+    }
+    return repositorio.salvar({ cliente, usuarioId: usuario.id, ...pedidoValidado, pagamento }, executor);
   });
 }
 

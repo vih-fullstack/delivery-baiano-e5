@@ -9,6 +9,10 @@ export async function criar(req, res) {
     res.status(201).json(pedido);
 }
 
+export async function cotar(req, res) {
+    res.json(await servico.cotarPedido(req.body, req.usuario));
+}
+
 // GET /pedidos - a fila da cozinha
 export async function fila(req, res) {
     res.json(await servico.listarFila());
