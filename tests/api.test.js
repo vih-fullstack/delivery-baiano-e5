@@ -1,6 +1,8 @@
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import pool from "../src/db.js";
 import jwt from "jsonwebtoken";
 import app from "../src/app.js";
 import { SEGREDO_JWT } from "../src/config/auth.js";
@@ -11,7 +13,10 @@ before(() => new Promise((pronto) => {
     servidor = app.listen(0, pronto);
 }));
 
-after(() => servidor.close());
+after(async () => {
+    servidor.close();
+    await pool.end();
+});
 
 function url(caminho) {
     return `http://localhost:${servidor.address().port}${caminho}`;
@@ -313,4 +318,12 @@ test("Pedido com pagamento inválido ou ausente responde 400", async () => {
 
         assert.equal(resposta.status, 400);
     }
+});
+
+test("GET /saude diz a versão e se o banco responde", async () => {
+    const resposta = await fetch(url("/saude"));
+    const corpo = await resposta.json();
+    const pacote = JSON.parse(readFileSync("package.json", "utf8"));
+    assert.equal(corpo.versao, pacote.version);
+    assert.equal(resposta.status, corpo.banco === "ok" ? 200 : 503);
 });
