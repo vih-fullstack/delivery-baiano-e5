@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Delivery dona Ju - Cardápio</title>
     <link rel="stylesheet" href="style.css">
+    <script src="cardapio.js" defer></script>
 </head>
 <body>
     <header id="topo">
@@ -17,6 +18,7 @@
                 <li><a href="#cardapio">Cardápio</a></li>
                 <li><a href="#como-pedir">Como pedir</a></li>
                 <li><a href="pedido.html">Fazer Pedido</a></li>
+                <li><a href="equipe.html">Área da equipe</a></li>
                 <li><a href="#">Acompanhar pedido</a></li>
             </ul>
         </nav>
@@ -25,8 +27,9 @@
     <main>
         <section id="cardapio">
             <h2>Cardápio</h2>
+            <p id="estado-cardapio" role="status">Carregando o cardápio...</p>
 
-            <ul>
+            <ul id="vitrine-cardapio" hidden style="display:none">
                 <li>
                     <img src="https://cdn.deliway.com.br/blog/base/fc0/3d4/825/comida-tipica-da-bahia.jpg"
                          alt="Acarajé baiano" loading="lazy">

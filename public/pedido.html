@@ -75,20 +75,18 @@
           <button id="recarregar" type="button" hidden>Tentar carregar o cardápio de novo</button>
         </fieldset>
         <fieldset>
-  <legend>Forma de pagamento</legend>
-
-    <p>
-      <label for="pagamento">Como deseja pagar?</label>
-      <select id="pagamento" name="pagamento" required>
-        <option value="">Selecione</option>
-        <option value="pix">Pix</option>
-        <option value="dinheiro">Dinheiro</option>
-      </select>
-    </p>
-  </fieldset>
+          <legend>Forma de pagamento</legend>
+          <p><label for="pagamento">Como deseja pagar?</label>
+            <select id="pagamento" name="pagamento" required>
+              <option value="">Selecione</option>
+              <option value="pix">Pix</option>
+              <option value="dinheiro">Dinheiro</option>
+            </select></p>
+        </fieldset>
         <p><label for="cupom">Cupom (opcional)</label>
           <input id="cupom" name="cupom" maxlength="20" placeholder="PRIMEIRA10"></p>
-        <button id="enviar" type="submit" disabled>Enviar pedido</button>
+        <p id="cotacao" class="mensagem" role="status" aria-live="polite" hidden></p>
+        <button id="enviar" type="submit" disabled>Calcular total</button>
         <p id="msg-pedido" class="mensagem" role="status" aria-live="polite"></p>
         <button id="sair" type="button">Sair da conta</button>
       </form>
@@ -104,6 +102,13 @@
     const dinheiro = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     let token = "";
     let cliente = "";
+    let cotacao = null;
+
+    function invalidarCotacao() {
+      cotacao = null;
+      id("cotacao").hidden = true;
+      id("enviar").textContent = "Calcular total";
+    }
 
     function avisar(alvo, texto = "", erro = false) {
       const mensagem = id(alvo);
@@ -192,6 +197,7 @@
     });
 
     async function carregarCardapio() {
+      invalidarCotacao();
       id("recarregar").hidden = true;
       id("enviar").disabled = true;
       id("itens").replaceChildren();
@@ -215,7 +221,6 @@
           qtd.step = 1;
           qtd.defaultValue = "0";
           qtd.dataset.produto = produto.id;
-          qtd.dataset.preco = produto.preco;
           const rotulo = document.createElement("label");
           rotulo.htmlFor = qtd.id;
           rotulo.textContent = produto.nome + " (" + dinheiro.format(produto.preco / 100) + ")";
@@ -234,6 +239,7 @@
       token = "";
       cliente = "";
       pedido.reset();
+      invalidarCotacao();
       id("itens").replaceChildren();
       id("area-pedido").hidden = true;
       id("conta").hidden = false;
@@ -249,43 +255,72 @@
       hourCycle: "h23"
     });
 
+    function montarPedido() {
+      return {
+        cliente,
+        bairro: pedido.elements.bairro.value,
+        hora: Number(horarioSalvador.format(new Date())),
+        itens: [...id("itens").querySelectorAll("input[data-produto]")]
+          .filter((campo) => Number(campo.value) > 0)
+          .map((campo) => ({ id: Number(campo.dataset.produto), qtd: Number(campo.value) })),
+        pagamento: pedido.elements.pagamento.value,
+        cupom: pedido.elements.cupom.value.trim().toUpperCase()
+      };
+    }
+
+    pedido.addEventListener("input", () => {
+      invalidarCotacao();
+      avisar("msg-pedido");
+    });
+
     pedido.addEventListener("submit", async (evento) => {
       evento.preventDefault();
       if (!token || id("enviar").disabled) return;
       const acesso = token;
-      const escolhidos = [...id("itens").querySelectorAll("input[data-produto]")]
-        .filter((campo) => Number(campo.value) > 0);
-      if (!escolhidos.length) {
+      const dados = montarPedido();
+      if (!dados.itens.length) {
         avisar("msg-pedido", "Escolha pelo menos um prato.", true);
         return;
       }
-      const subtotal = escolhidos.reduce((soma, campo) =>
-        soma + Number(campo.value) * Number(campo.dataset.preco), 0);
-      if (subtotal < 3000) {
-        avisar("msg-pedido", "Escolha pelo menos R$ 30,00 em pratos.", true);
-        return;
-      }
-      const hora = Number(horarioSalvador.format(new Date()));
-      const itens = escolhidos.map((campo) => ({ id: Number(campo.dataset.produto), qtd: Number(campo.value) }));
+
+      const chave = JSON.stringify(dados);
+      const confirmar = cotacao?.chave === chave;
+      const totalEsperado = cotacao?.total;
       id("enviar").disabled = true;
       id("sair").disabled = true;
-      avisar("msg-pedido", "Enviando seu pedido...");
+      avisar("msg-pedido", confirmar ? "Enviando seu pedido..." : "Calculando seu pedido...");
       try {
-        const resposta = await api("/pedidos", { acesso, dados: {
-          cliente, bairro: pedido.elements.bairro.value, hora, itens,
-pagamento: pedido.elements.pagamento.value,
-          cupom: pedido.elements.cupom.value.trim().toUpperCase()
-        } });
+        if (!confirmar) {
+          const valores = await api("/pedidos/cotacao", { acesso, dados });
+          if (chave !== JSON.stringify(montarPedido())) {
+            invalidarCotacao();
+            avisar("msg-pedido", "O pedido mudou. Calcule o total novamente.");
+            return;
+          }
+          cotacao = { chave, total: valores.total };
+          const reais = (centavos) => dinheiro.format(centavos / 100);
+          id("cotacao").textContent = "Subtotal: " + reais(valores.subtotal) +
+            " | Entrega: " + reais(valores.taxa) + " | Desconto: " +
+            reais(valores.desconto) + " | Total: " + reais(valores.total);
+          id("cotacao").hidden = false;
+          id("enviar").textContent = "Confirmar pedido";
+          avisar("msg-pedido", "Confira os valores antes de confirmar.");
+          return;
+        }
+
+        const resposta = await api("/pedidos", { acesso, dados: { ...dados, totalEsperado } });
         pedido.reset();
+        await carregarCardapio();
         avisar("msg-pedido", "Pedido #" + resposta.id + " recebido. Total: " + dinheiro.format(resposta.total / 100) + ".");
       } catch (erro) {
+        invalidarCotacao();
         if (erro.status === 401) {
           voltarAoLogin("Sua sessão terminou. Entre de novo para fazer o pedido.", true);
         } else {
           avisar("msg-pedido", erro.message, true);
         }
       } finally {
-        id("enviar").disabled = !token;
+        id("enviar").disabled = !token || !id("itens").children.length;
         id("sair").disabled = false;
       }
     });
