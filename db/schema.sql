@@ -1,21 +1,20 @@
+-- Banco novo e vazio; não é migração para um Supabase com dados.
+-- Valores monetários em centavos inteiros.
+BEGIN;
 
--- db/schema.sql - as tabelas do Delivery da Dona Ju
--- Pode rodar de novo: apaga as tabelas e cria tudo do zero.
--- Dinheiro sempre em centavos inteiros.
-
-SET client_encoding TO 'UTF8';
-
-DROP TABLE IF EXISTS itens_pedido, pedidos, cupons, produtos, bairros;
-
--- Bairros onde a Dona Ju entrega
-CREATE TABLE bairros (
+CREATE TABLE public.usuarios (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nome varchar(60) NOT NULL UNIQUE,
-    taxa_entrega integer NOT NULL CHECK (taxa_entrega >= 0)
+    nome varchar(80) NOT NULL,
+    email varchar(120) UNIQUE,
+    telefone varchar(11),
+    senha_hash varchar(72),
+    perfil varchar(7) NOT NULL CHECK (perfil IN ('cliente', 'cozinha', 'admin')),
+    consentimento jsonb,
+    criado_em timestamptz NOT NULL DEFAULT now(),
+    removido_em timestamptz
 );
 
--- Cardápio
-CREATE TABLE produtos (
+CREATE TABLE public.produtos (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome varchar(80) NOT NULL UNIQUE,
     descricao text,
@@ -24,8 +23,14 @@ CREATE TABLE produtos (
     ativo boolean NOT NULL DEFAULT true
 );
 
--- Cupons de desconto
-CREATE TABLE cupons (
+-- Tabelas de referência. O cálculo ainda usa src/regras.js.
+CREATE TABLE public.bairros (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome varchar(60) NOT NULL UNIQUE,
+    taxa_entrega integer NOT NULL CHECK (taxa_entrega >= 0)
+);
+
+CREATE TABLE public.cupons (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     codigo varchar(20) NOT NULL UNIQUE,
     percentual integer NOT NULL CHECK (percentual BETWEEN 1 AND 100),
@@ -33,29 +38,26 @@ CREATE TABLE cupons (
     ativo boolean NOT NULL DEFAULT true
 );
 
--- Pedidos
-CREATE TABLE pedidos (
+CREATE TABLE public.pedidos (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario_id integer NOT NULL REFERENCES public.usuarios (id),
     cliente varchar(80) NOT NULL,
-    telefone varchar(11),
-    bairro_id integer NOT NULL REFERENCES bairros (id),
-    endereco text,
-    forma_pagamento varchar(8) CHECK (forma_pagamento IN ('dinheiro', 'pix')),
-    cupom_id integer REFERENCES cupons (id),
-    subtotal_centavos integer NOT NULL CHECK (subtotal_centavos >= 0),
-    desconto_centavos integer NOT NULL DEFAULT 0 CHECK (desconto_centavos >= 0),
-    taxa_entrega_centavos integer NOT NULL CHECK (taxa_entrega_centavos >= 0),
+    bairro varchar(60) NOT NULL,
+    hora integer NOT NULL CHECK (hora BETWEEN 0 AND 23),
+    itens jsonb NOT NULL CHECK (jsonb_typeof(itens) = 'array'),
     total_centavos integer NOT NULL CHECK (total_centavos >= 0),
+    pagamento varchar(8) NOT NULL CHECK (pagamento IN ('dinheiro', 'pix')),
     status varchar(20) NOT NULL DEFAULT 'recebido'
         CHECK (status IN ('recebido', 'em preparo', 'saiu para entrega', 'entregue', 'cancelado')),
     criado_em timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX pedidos_usuario_id_idx ON public.pedidos (usuario_id);
 
--- Itens de cada pedido
-CREATE TABLE itens_pedido (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    pedido_id integer NOT NULL REFERENCES pedidos (id) ON DELETE CASCADE,
-    produto_id integer NOT NULL REFERENCES produtos (id),
-    quantidade integer NOT NULL CHECK (quantidade > 0),
-    preco_unitario_centavos integer NOT NULL CHECK (preco_unitario_centavos > 0)
-);
+-- Sem políticas públicas, as tabelas não expõem dados na Data API do Supabase.
+ALTER TABLE public.usuarios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.produtos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bairros ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cupons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pedidos ENABLE ROW LEVEL SECURITY;
+
+COMMIT;

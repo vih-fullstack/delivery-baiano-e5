@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Área da equipe | Delivery Dona Ju</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden] { display: none !important; }
+    main { padding-inline: 16px; }
+    .cartao { border: 1px solid #e8e8e8; border-radius: 12px; padding: 14px; margin: 12px 0; overflow-wrap: anywhere; }
+    .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .acoes button, .acoes select { padding: 8px; font: inherit; }
+    button:disabled { opacity: .65; cursor: not-allowed; }
+    #produto-form input[type="number"] { max-width: none; }
+    #produto-form input[type="checkbox"] { width: auto; }
+    #produto-form button { width: auto; }
+    #mensagem { min-height: 1.6em; }
+    .erro { color: #a00021; }
+  </style>
+  <script src="equipe.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Área da equipe</h1>
+    <nav aria-label="Menu"><ul><li><a href="index.html">Voltar para o cardápio</a></li></ul></nav>
+  </header>
+  <main>
+    <noscript>Ative o JavaScript para usar esta área.</noscript>
+    <p id="mensagem" role="status" aria-live="polite"></p>
+    <form id="login-equipe" method="post">
+      <h2>Entrar como cozinha ou administração</h2>
+      <p><label for="email-equipe">E-mail</label><input id="email-equipe" type="email" autocomplete="username" required></p>
+      <p><label for="senha-equipe">Senha</label><input id="senha-equipe" type="password" autocomplete="current-password" maxlength="72" required></p>
+      <button type="submit" disabled>Entrar</button>
+    </form>
+    <div id="painel" hidden>
+      <p class="acoes"><strong id="perfil"></strong><button type="button" id="sair-equipe">Sair</button></p>
+      <section aria-labelledby="titulo-fila">
+        <h2 id="titulo-fila">Fila de pedidos</h2>
+        <p class="acoes"><button type="button" id="recarregar-fila">Atualizar fila</button></p>
+        <div id="fila"></div>
+      </section>
+      <section id="administracao" aria-labelledby="titulo-administracao" hidden>
+        <h2 id="titulo-administracao">Produtos</h2>
+        <form id="produto-form">
+          <h3 id="titulo-formulario">Novo produto</h3>
+          <p><label for="produto-nome">Nome</label><input id="produto-nome" required minlength="2" maxlength="80"></p>
+          <p><label for="produto-descricao">Descrição (opcional)</label><textarea id="produto-descricao" maxlength="500"></textarea></p>
+          <p><label for="produto-preco">Preço em centavos (ex.: 4490 para R$ 44,90)</label><input id="produto-preco" type="number" required min="1" max="1000000" step="1"></p>
+          <p><label for="produto-estoque">Estoque do dia</label><input id="produto-estoque" type="number" required min="0" max="2147483647" step="1" value="0"></p>
+          <p><label><input type="checkbox" id="produto-ativo" checked> Ativo no cardápio</label></p>
+          <p class="acoes">
+            <button type="submit">Salvar produto</button>
+            <button type="button" id="cancelar-edicao" hidden>Cancelar edição</button>
+          </p>
+        </form>
+        <p class="acoes"><button type="button" id="recarregar-produtos">Atualizar produtos</button></p>
+        <div id="produtos"></div>
+      </section>
+    </div>
+  </main>
+  <footer><p>Delivery Dona Ju • Área da equipe</p></footer>
+</body>
+</html>

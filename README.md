@@ -14,7 +14,7 @@ Projeto de desenvolvimento de uma plataforma de pedidos e entregas online. O obj
 
 Para reproduzir o ambiente avaliado, siga o [runbook de implantação](docs/runbook-implantacao.md). Ele reúne o clone da tag validada, a configuração local, o Docker com Nginx/HTTPS e o teste de fumaça. Veja também [requisitos de implantação](docs/implantacao-requisitos.md) e [registro da validação final](docs/validacao-final.md).
 
-**Atenção:** o `db/schema.sql` atual é um exercício relacional que recria tabelas. Ele ainda não prepara um banco compatível com a API atual. Não execute esse script no Supabase utilizado pela equipe. Veja a [divergência do modelo](docs/modelagem.md).
+**Banco vazio:** execute `db/schema.sql` e `db/seed.sql`. Para um banco existente, revise a migração aditiva em uma cópia com backup antes de qualquer alteração. Veja a [modelagem](docs/modelagem.md).
 
 ### Referências do projeto
 
@@ -32,7 +32,7 @@ O ambiente local usado nesses exercícios requer Node.js 26.
 
 ## Situação
 
-Sprints 1 a 4 com regras de negócio, autenticação, persistência de usuários e pedidos e configuração Docker com HTTPS. Cadastro, login e Pix/dinheiro estão integrados ao formulário no código após o PR #128. A confirmação ponta a ponta na versão final continua pendente. O catálogo da API ainda vem do CSV; faltam CRUD administrativo, baixa persistente de estoque, prévia de valores do pedido, alinhamento do SQL e `/saude`.
+**Candidata 1.1.0:** cadastro com aceite, login, catálogo no PostgreSQL, prévia do total, pedido com Pix/dinheiro, baixa de estoque, painel de cozinha/admin e `/saude`. Veja os [testes executados e os que faltam](docs/validacao-final.md). A tag final depende do ensaio em Docker/HTTPS e da revisão.
 
 Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
@@ -107,22 +107,9 @@ node src/listar-pedidos.js
 
 ## Banco de dados - PostgreSQL (exercício da Aula 17)
 
-**Somente para um banco descartável de exercícios.** O schema recria tabelas e não corresponde aos repositories da API atual. Não execute no banco da equipe.
+**Somente para um banco descartável de exercícios.** Nesta seção use apenas os [scripts históricos da Aula 17](db/historico/README.md); não confunda com schema e seed atuais.
 
-Para testar sem instalar nada: db-fiddle.com, Database PostgreSQL 17.
-Cole o `db/schema.sql` e, embaixo, o `db/seed.sql` no painel Schema SQL,
-as consultas do `db/consultas.sql` no Query SQL, e clique em Run.
-Na máquina, precisa do PostgreSQL 16 ou mais novo e do pgAdmin 4.
-1. No pgAdmin: Databases > Create > Database, nome `delivery`.
-2. Botão direito no `delivery` > Query Tool > Open File > `db/schema.sql` > F5.
-3. Open File > `db/seed.sql` > F5.
-4. Para conferir: `db/consultas.sql`, uma consulta por vez.
-Para recomeçar do zero, rode o `schema.sql` e o `seed.sql` de novo.
-Pelo psql (SQL Shell, no Windows), as barras do caminho são `/`:
-\c delivery
-\i 'D:/projetos/delivery-baiano-eN/db/schema.sql'
-\i 'D:/projetos/delivery-baiano-eN/db/seed.sql'
-
+O exercício relacional original está preservado na pasta [histórico](db/historico/README.md). Para iniciar a API atual, siga o [runbook](docs/runbook-implantacao.md).
 
 ## Configuração (.env)
 
@@ -140,7 +127,7 @@ Cole o resultado no `JWT_SEGREDO` do `.env`. Sem o `.env`, o servidor não liga 
 A API utiliza PostgreSQL hospedado no Supabase para armazenar usuários e pedidos.
 
 1. Crie um projeto no Supabase.
-2. Configure as tabelas do banco de dados.
+2. Em um banco vazio, execute `db/schema.sql`, depois `db/seed.sql`. Não sobrescreva as tabelas do grupo.
 3. Configure a variável DATABASE_URL no arquivo .env utilizando o Session Pooler.
 4. Teste a conexão:
 
@@ -230,7 +217,7 @@ transações financeiras automaticamente.
 
 ## Testes automatizados
 
-Para conferir a versão final, execute `npm test` e registre o commit, ambiente e resultado em [validação final](docs/validacao-final.md). A lista abaixo preserva o registro anterior; não representa uma nova execução nesta revisão.
+Para executar `npm test`, use um PostgreSQL local descartável com schema e seed e configure `TEST_DATABASE_URL` (loopback) e `JWT_SEGREDO` temporário. Os testes alteram o banco de teste; nunca use o Supabase do grupo. Para executar apenas as regras sem banco: `node --test tests/regras.test.js`. Registre os resultados em [validação final](docs/validacao-final.md). A lista abaixo preserva o registro anterior; não representa uma nova execução nesta revisão.
 
 - 19 testes executados.
 - 19 testes aprovados.

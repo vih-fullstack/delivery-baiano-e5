@@ -9,6 +9,7 @@ import { validarPedido } from "../middlewares/validar.js";
 const rotas = Router();
 const cozinhaOuAdmin = autorizar("cozinha", "admin");
 
+rotas.post("/pedidos/cotacao", autenticar, autorizar("cliente"), validarPedido, controller.cotar);
 rotas.post("/pedidos", autenticar, autorizar("cliente"), validarPedido, controller.criar);
 rotas.get("/pedidos", autenticar, cozinhaOuAdmin, controller.fila);
 rotas.get("/pedidos/meus", autenticar, autorizar("cliente"), controller.meus);

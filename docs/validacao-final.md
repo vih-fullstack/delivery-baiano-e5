@@ -1,28 +1,28 @@
 # Validação final — Aula 35
 
-**Estado do registro:** preenchido por leitura estática da base `3b637e2` em 11/12/2026. Nenhum teste automatizado, requisição manual, ensaio Docker ou operação no Supabase foi executado para este registro. “Existe no código” não equivale a “passou”.
+**Resultado em 11/12/2026, versão candidata 1.1.0.** Escopo verificado: Node.js 24, PostgreSQL local descartável e Chromium em largura de 360 px, por HTTP local. Não executado: Docker/Nginx/HTTPS, Supabase da equipe, clonagem cronometrada na máquina do professor. Esta página não atesta o ambiente final.
 
-| Rubrica | Cenário | Leitura do código / resultado final |
-|---|---|---|
-| US16/US18 | Cadastro na página com aceite, login; recusa sem aceite. | Implementação encontrada após o PR #128. **Pendente** de validar no navegador com o banco. |
-| US01/US02 | Mostrar cardápio e indicar esgotados. | Tela inicial estática; API lê CSV e filtra ativos. **Incompleto:** aviso de esgotados consistente e cardápio ligado ao banco. |
-| US03–US08 | Montar pedido, ver subtotal, taxa e total antes de confirmar; regras de bairro, horário, mínimo e Pix/dinheiro. | Regras e pagamento implementados; total é exibido após envio. **Incompleto:** prévia de valores. Validar recusas separadamente. |
-| US09/US10 | Confirmar pedido, persistir e preservar o preço do dia. | Repository grava itens com preço e pagamento; **pendente** de confirmar Supabase e persistência após reinício. |
-| US12/US13 | Cozinha entra, vê a fila e atualiza o status. | Rotas implementadas; **pendente** de demonstrar com perfil cozinha no ambiente final. |
-| US14/US17 | Admin altera o cardápio; cliente e cozinha não podem. | Controle de perfil presente em outras rotas; **bloqueado**: não há CRUD de produtos para demonstrar. |
-| Should | Cupom na primeira compra, pedidos da própria conta, CSV de vendas. | Implementação encontrada; **pendente** de revalidar na versão final, se houver tempo. |
-| Segurança | Hash, aceite e logs sem segredos; 401 sem token, 403 com perfil errado, 400 para entrada inválida. | Conferir permissões, hashes e logs com dados fictícios; **pendente**. |
-| Código | `npm test` verde e revisão por outra pessoa da equipe. | A suíte existe. **Não executada nesta revisão**; registrar o resultado da tag final e a revisão do PR. |
-| Implantação | Clone limpo, banco preparado, Docker + Nginx + HTTPS em até 3 min. | Arquivos Docker e Nginx existem. **Bloqueio** para banco do zero: SQL não corresponde aos repositories. |
-| Implantação | `GET /saude` responde a versão. | **Bloqueado**: rota ausente. |
-| Implantação | Tela de celular e tag da versão apresentada. | **Pendente** de repetir no código final e identificar a tag adequada. |
+| Critério | Executado / observado |
+|---|---|
+| Suíte Node | `npm test` com banco local recém-criado, schema e seed: **21 passaram, 0 falharam**. |
+| US16/US18 | Cadastro com aceite e login no navegador. A suíte também conferiu recusa do cadastro sem aceite e bloqueio de conta excluída. |
+| US01/US02 e mobile | Cardápio consultou PostgreSQL; prato em estoque zero exibiu “Esgotado hoje”. Vitrine, pedido e área da equipe caberam em tela de 360 px, sem rolagem horizontal. Imagens externas não fizeram parte do ensaio. |
+| US03–US10 | Cotação e confirmação distintas no navegador: um bobó para Barra, via Pix, sem cupom, total R$ 50,90. A confirmação devolveu um ID; o pedido apareceu para a cozinha. A suíte verificou o preço unitário registrado e recusou pagamento inválido/ausente e cotação desatualizada. |
+| Estoque | Duas conexões disputaram uma unidade: uma confirmação 201, uma recusa 400, saldo zero. Cotações não baixaram estoque. |
+| US12/US13 | Cozinha abriu a fila e mudou o pedido do navegador para “em preparo”. |
+| US14/US17 | Admin criou, editou e desativou produto no navegador. A suíte verificou 401 sem token, 403 para cliente/cozinha e que item desativado sai do catálogo sem perder o registro administrativo. |
+| Migração | Em cópia descartável do modelo operacional antigo, migração e seed preservaram pedido anterior e estoque existente; o modelo histórico incompatível foi recusado sem alteração parcial. |
+| Saúde | `GET /saude` retornou HTTP 200 e a versão do pacote. |
+| Repositório | Revisão por integrante e tag final: pendentes. |
+| Implantação final | Docker, Nginx, HTTPS, tempo de montagem e Supabase: **pendentes**. Usar [runbook](runbook-implantacao.md). |
 
-## Ensaio e evidência
+O horário do navegador foi fixado dentro da janela de pedidos para o ensaio. Foram usados apenas dados fictícios. Não confunda relatórios históricos em [requisicoes.md](requisicoes.md) e [plano-validacao.md](plano-validacao.md) com esta rodada.
 
-Rodar pelo [runbook](runbook-implantacao.md). No banco de teste e no horário do delivery, registrar/login com conta fictícia; selecionar um bobó de camarão para Barra, sem cupom, e pagar via Pix. Com o CSV auditado, o **total esperado** é 5.090 centavos (4.490 + 600). Conferir HTTP 201, ID, itens e pagamento no banco; comparar depois de reiniciar a API. Para testar status, trocar para a conta da cozinha. Não marcar como aprovado antes de observar.
+## Preenchimento na máquina da apresentação
 
-| Data/hora | Tag ou commit | Ambiente | Caso | Esperado | Observado | Status | Evidência sem dados pessoais |
-|---|---|---|---|---|---|---|---|
-| A preencher no ensaio | — | — | — | — | Não executado | Pendente | — |
+| Data/hora | Tag/commit | Ambiente | Caso | Esperado | Observado | Status |
+|---|---|---|---|---|---|---|
+| A preencher | — | Docker + HTTPS | Subida cronometrada e smoke | Até 3 minutos e versão correta | Não executado | Pendente |
+| A preencher | — | Supabase de teste | Pedido pela página, status e persistência após reiniciar | Mesmo ID/status no banco | Não executado | Pendente |
 
-[Requisições anteriores](requisicoes.md) e [plano de validação](plano-validacao.md) são evidências históricas de outras versões/ambientes; não transferir seus resultados para a versão final.
+Não inclua tokens, credenciais ou dados pessoais nos prints.

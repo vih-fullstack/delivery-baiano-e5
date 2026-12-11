@@ -1,6 +1,9 @@
 
 import express from "express";
 import path from "node:path";
+import { readFileSync } from "node:fs";
+
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 import rotasProdutos from "./rotas/produtos.js";
 import rotasPedidos from "./rotas/pedidos.js";
 import rotasAuth from "./rotas/auth.js";
@@ -30,6 +33,9 @@ app.use(express.json());
 
 // Arquivos estáticos da pasta public
 app.use(express.static(path.join(import.meta.dirname, "..", "public")));
+
+// Vivacidade do processo: a conexão com o banco é verificada nos fluxos da API.
+app.get("/saude", (req, res) => res.json({ status: "ok", versao: version }));
 
 // Rotas de produtos
 app.use(rotasProdutos);
