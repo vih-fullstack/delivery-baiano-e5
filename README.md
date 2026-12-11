@@ -10,9 +10,20 @@ Projeto de desenvolvimento de uma plataforma de pedidos e entregas online. O obj
 | Andressa Santos Nascimento | dressasantosn0708-star |
 | Márcio Vinicius Esteves Reis | kamikazedojapan |
 
-## Como rodar
+## Apresentação final — 14/12/2026
 
-Requer Node.js 26.
+Para reproduzir o ambiente avaliado, siga o [runbook de implantação](docs/runbook-implantacao.md). Ele reúne o clone da tag validada, a configuração local, o Docker com Nginx/HTTPS e o teste de fumaça. Veja também [requisitos de implantação](docs/implantacao-requisitos.md) e [registro da validação final](docs/validacao-final.md).
+
+**Atenção:** o `db/schema.sql` atual é um exercício relacional que recria tabelas. Ele ainda não prepara um banco compatível com a API atual. Não execute esse script no Supabase utilizado pela equipe. Veja a [divergência do modelo](docs/modelagem.md).
+
+### Referências do projeto
+
+- [API e perfis](docs/api.md), [modelagem](docs/modelagem.md) e [frameworks](docs/frameworks.md).
+- [Política de segurança](docs/politica-seguranca.md), [LGPD](docs/lgpd.md) e [plano de validação](docs/plano-validacao.md).
+
+## Exercícios iniciais (histórico)
+
+O ambiente local usado nesses exercícios requer Node.js 26.
 
 - Abra `public/index.html` no navegador para visualizar o cardápio.
 - Use o link **Fazer Pedido** para acessar `public/pedido.html`.
@@ -21,7 +32,7 @@ Requer Node.js 26.
 
 ## Situação
 
-Sprints 1 a 4 desenvolvidas, com regras de negócio, autenticação, banco de dados e infraestrutura Docker com HTTPS. A integração da autenticação ao formulário do site permanece pendente.
+Sprints 1 a 4 com regras de negócio, autenticação, persistência de usuários e pedidos e configuração Docker com HTTPS. Cadastro, login e Pix/dinheiro estão integrados ao formulário no código após o PR #128. A confirmação ponta a ponta na versão final continua pendente. O catálogo da API ainda vem do CSV; faltam CRUD administrativo, baixa persistente de estoque, prévia de valores do pedido, alinhamento do SQL e `/saude`.
 
 Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
@@ -51,9 +62,11 @@ Scrum Master da Sprint 3: Márcio Vinicius Esteves Reis
 8. Solicite a revisão de outro integrante da equipe.
 9. Após a aprovação, faça o merge do Pull Request.
 
-## Como rodar
+## Desenvolvimento local
 
-Na pasta do repositório:
+Para rodar a API sem Docker, use `npm ci` e `npm run api` na raiz, após configurar o `.env` e um banco de teste compatível. Abra `http://localhost:3000/pedido.html`. `npm start` e `npm run dev` são comandos dos exercícios de terminal, não iniciam a API.
+
+Comandos registrados nas aulas, na pasta do repositório:
 
     npm install
     npm start
@@ -71,9 +84,9 @@ Na pasta do repositório:
 
 Rodado em 17/11/2026: `found 0 vulnerabilities`.
 
-## Pedidos em arquivo
+## Pedidos em arquivo (histórico da Aula 14)
 
-Os pedidos ficam em `data/pedidos.json` (fora do Git: cada máquina tem os seus).
+Nos exercícios antigos, os pedidos ficam em `data/pedidos.json` (fora do Git: cada máquina tem os seus). A API atual usa PostgreSQL.
 
 Para salvar e listar os pedidos:
 
@@ -92,7 +105,10 @@ node src/listar-pedidos.js
 | 4 | Fechei o terminal, abri outro e rodei node src/listar-pedidos.js | 2 pedido(s) no arquivo, #1 e #2 | Sim |
 | 5 | Busquei o pedido 99 | O pedido 99 não existe | Sim |
 
-## Banco de dados - PostgreSQL (Aula 17)
+## Banco de dados - PostgreSQL (exercício da Aula 17)
+
+**Somente para um banco descartável de exercícios.** O schema recria tabelas e não corresponde aos repositories da API atual. Não execute no banco da equipe.
+
 Para testar sem instalar nada: db-fiddle.com, Database PostgreSQL 17.
 Cole o `db/schema.sql` e, embaixo, o `db/seed.sql` no painel Schema SQL,
 as consultas do `db/consultas.sql` no Query SQL, e clique em Run.
@@ -183,9 +199,9 @@ O Nginx redireciona as requisições HTTP para HTTPS e encaminha as requisiçõe
 O arquivo .env e a pasta nginx/certs/ não são enviados ao GitHub.
 A API utiliza autenticação JWT e controle de acesso por perfil.
 
-### Situação atual
+### Evidências anteriores (histórico)
 
-A API está integrada ao Supabase e funciona por HTTPS.
+Os registros abaixo foram anotados em etapas anteriores, não na validação da versão final. A equipe registrou a execução da API com Supabase e HTTPS.
 Os testes de cadastro, login, criação e consulta de pedidos foram realizados pelo terminal.
 Os dados permaneceram disponíveis após reiniciar o container.
 O cardápio foi testado em uma tela de celular simulada.
@@ -214,7 +230,7 @@ transações financeiras automaticamente.
 
 ## Testes automatizados
 
-Para executar os testes, utilize npm test.
+Para conferir a versão final, execute `npm test` e registre o commit, ambiente e resultado em [validação final](docs/validacao-final.md). A lista abaixo preserva o registro anterior; não representa uma nova execução nesta revisão.
 
 - 19 testes executados.
 - 19 testes aprovados.
