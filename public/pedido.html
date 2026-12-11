@@ -74,6 +74,18 @@
           <div id="itens"></div>
           <button id="recarregar" type="button" hidden>Tentar carregar o cardápio de novo</button>
         </fieldset>
+        <fieldset>
+  <legend>Forma de pagamento</legend>
+
+    <p>
+      <label for="pagamento">Como deseja pagar?</label>
+      <select id="pagamento" name="pagamento" required>
+        <option value="">Selecione</option>
+        <option value="pix">Pix</option>
+        <option value="dinheiro">Dinheiro</option>
+      </select>
+    </p>
+  </fieldset>
         <p><label for="cupom">Cupom (opcional)</label>
           <input id="cupom" name="cupom" maxlength="20" placeholder="PRIMEIRA10"></p>
         <button id="enviar" type="submit" disabled>Enviar pedido</button>
@@ -261,6 +273,7 @@
       try {
         const resposta = await api("/pedidos", { acesso, dados: {
           cliente, bairro: pedido.elements.bairro.value, hora, itens,
+pagamento: pedido.elements.pagamento.value,
           cupom: pedido.elements.cupom.value.trim().toUpperCase()
         } });
         pedido.reset();

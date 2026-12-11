@@ -1,3 +1,4 @@
+
 // src/repositories/pedidoPgRepository.js
 import pool from "../db.js";
 
@@ -16,6 +17,7 @@ function paraPedido(linha) {
         hora: linha.hora,
         itens: linha.itens,
         total: linha.total_centavos,
+        pagamento: linha.pagamento,
     };
 }
 
@@ -43,8 +45,8 @@ export async function buscarPorId(id) {
 export async function salvar(dados) {
     const { rows } = await pool.query(
         `INSERT INTO pedidos
-        (usuario_id, cliente, bairro, hora, itens, total_centavos)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        (usuario_id, cliente, bairro, hora, itens, total_centavos, pagamento)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING *`,
         [
             dados.usuarioId,
@@ -52,7 +54,8 @@ export async function salvar(dados) {
             dados.bairro,
             dados.hora,
             JSON.stringify(dados.itens),
-            dados.total
+            dados.total,
+            dados.pagamento
         ]
     );
 
