@@ -2,6 +2,14 @@
 
 Registro das principais alterações do projeto Delivery dona Ju.
 
+## [Não publicado]
+
+- Cadastro, login com aceite de privacidade e envio do pedido pelo site; registro da forma de pagamento Pix ou dinheiro (PR #128).
+- Documentação da API, modelagem, frameworks, implantação e checklist de validação da Aula 35.
+- README aponta o roteiro da apresentação e separa o histórico das pendências da versão final.
+
+A tag final deve ser definida após revisão e validação do código que será apresentado. Não foi criada nesta etapa.
+
 ## [1.0.0] - 2026-12-10
 
 ### Sprint 4
@@ -43,7 +51,7 @@ Registro das principais alterações do projeto Delivery dona Ju.
 - Desenvolvimento do HTML e CSS.
 - Organização do repositório GitHub.
 
-### Pendências
+### Pendência à época da v1.0.0
 
-- Integração do login com o formulário de pedidos do site.
+- Integração do login com o formulário de pedidos do site, incorporada depois no PR #128. A validação final no navegador e no Supabase continua separada.
 
