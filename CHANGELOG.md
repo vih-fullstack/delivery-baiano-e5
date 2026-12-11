@@ -1,3 +1,18 @@
+## v1.1.0 - 11/12/2026
+
+### Adicionado
+- Rota GET /saude com versão da API e status do banco.
+- Teste automatizado da rota /saude.
+- Comando npm run backup para copiar os dados do banco.
+- Comando npm run restaurar para testar a restauração.
+
+### Alterado
+- Pasta backups/ excluída do Git e do Docker.
+
+### Validação
+- 20 testes automatizados aprovados, sem falhas.
+- Backup e restauração de 27 usuários e 17 pedidos conferidos com sucesso.
+
 # CHANGELOG
 
 Registro das principais alterações do projeto Delivery dona Ju.
