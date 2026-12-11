@@ -7,6 +7,8 @@ Registro das principais alterações do projeto Delivery dona Ju.
 - Cadastro, login com aceite de privacidade e envio do pedido pelo site; registro da forma de pagamento Pix ou dinheiro (PR #128).
 - Documentação da API, modelagem, frameworks, implantação e checklist de validação da Aula 35.
 - README aponta o roteiro da apresentação e separa o histórico das pendências da versão final.
+- Candidata 1.1.0: `/saude` com versão, catálogo no PostgreSQL, prévia do total, baixa de estoque na transação e painel para cozinha e administração.
+- Schema e seed para banco novo, migração aditiva para cópia do banco operacional e suíte de integração com banco local descartável.
 
 A tag final deve ser definida após revisão e validação do código que será apresentado. Não foi criada nesta etapa.
 

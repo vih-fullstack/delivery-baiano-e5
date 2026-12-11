@@ -1,24 +1,19 @@
 # Modelagem — Delivery Dona Ju
 
-Leitura estática do commit `3b637e2`. Esta página distingue o modelo usado pela API do exercício relacional versionado. Não comprova o estado do Supabase da equipe.
+O schema para banco novo é [db/schema.sql](../db/schema.sql). Rode [db/seed.sql](../db/seed.sql) depois. Para banco existente, leia a seção de migração; não aplique o schema novo sobre dados da equipe.
 
-## Modelo esperado pelos repositories
+| Entidade | Campos e comportamento |
+|---|---|
+| `usuarios` | Identidade, e-mail único, nome, telefone opcional, hash, perfil, aceite em JSONB e datas. Os identificadores e o hash podem ser removidos na anonimização. |
+| `produtos` | ID, nome único, descrição, preço em centavos, estoque não negativo e flag ativo. Excluir na API desativa, sem remover a linha. |
+| `pedidos` | Vincula a conta por `usuario_id`, com bairro, hora, status, Pix/dinheiro e total em centavos. |
+| `pedidos.itens` | Vetor JSONB com ID, nome, quantidade e preço unitário registrado na compra. A edição do catálogo não altera esse histórico. |
+| `bairros` e `cupons` | Dados de referência. A taxa e o cupom ainda são calculados pelas regras em `src/regras.js`. |
 
-| Entidade | Campos relevantes | Origem no código |
-|---|---|---|
-| Usuário | `id`, `nome`, `email`, `telefone`, `senha_hash`, `perfil`, `consentimento`, `criado_em`, `removido_em` | `usuarios`, em `usuarioPgRepository.js`. |
-| Pedido | `id`, `usuario_id`, `cliente`, `bairro`, `hora`, `itens`, `total_centavos`, `pagamento`, `status`, `criado_em` | `pedidos`, em `pedidoPgRepository.js`. |
-| Item do pedido | `id` do produto, `nome`, `qtd`, `precoUnitario` em centavos | Lista serializada na coluna `pedidos.itens`. Guarda o preço da compra. |
-| Produto | `id`, `nome`, `preco`, `estoque`, `ativo` | `src/dados/cardapio.csv` lido em memória. O cardápio inicial em HTML é estático. |
-| Bairro e cupom | Bairro com taxa em centavos; `PRIMEIRA10` na primeira compra | Regras em `src/regras.js`. |
+Um usuário tem vários pedidos. A confirmação bloqueia a conta e os produtos da compra em uma transação PostgreSQL, revalida o valor, baixa o estoque e registra o pedido. Se houver erro, a transação é desfeita. A cotação não altera o banco. O CSV antigo fica no repositório como material de aula e de testes de regras, não como fonte do cardápio da API.
 
-Relação lógica: um usuário pode ter vários pedidos (`pedidos.usuario_id`); um pedido inclui vários itens; cada item faz referência ao produto pelo ID e preserva nome e preço da compra. O código associa o pedido ao usuário autenticado. A exclusão da conta remove os identificadores previstos em `usuarioPgRepository.js` e substitui o nome do cliente no pedido; não apaga o histórico do pedido.
+## Caminhos de implantação
 
-## Divergência com o SQL versionado
-
-- `db/schema.sql` cria `bairros`, `produtos`, `cupons`, `pedidos` e `itens_pedido`; não cria `usuarios`.
-- O SQL normaliza pedidos por `bairro_id`, `cupom_id` e registros em `itens_pedido`. Não cria `usuario_id`, `bairro`, `hora`, `itens` e `pagamento` usados pela API. Também exige campos de pedido que o repository não insere, como `bairro_id`, `subtotal_centavos` e `taxa_entrega_centavos`.
-- O campo `forma_pagamento` do SQL não é o `pagamento` usado pela API. Adicionar só `pagamento` não resolve as outras diferenças.
-- O seed usa valores antigos de produtos e não gera os usuários do ambiente de teste. A API ainda lê o CSV, não a tabela `produtos`.
-
-**Não execute o schema atual em um banco com dados úteis:** ele começa apagando tabelas. Para a próxima etapa, alinhar o modelo e as migrações, preparar um seed de dados fictícios, conservar preços históricos e validar em um banco descartável. Só depois integrar o cardápio ao PostgreSQL e testar a baixa de estoque junto à gravação do pedido, inclusive quando duas compras disputam a última unidade.
+- **Banco novo:** execute `db/schema.sql` e `db/seed.sql` em um banco vazio. O schema não apaga tabelas e recusa recriar objetos já existentes.
+- **Cópia do banco operacional:** revise [db/migrar-supabase.sql](../db/migrar-supabase.sql). É uma migração aditiva para o modelo de `db/supabase.sql`: verifica colunas, preserva pedidos antigos (pagamento pode estar nulo) e cria o catálogo. Depois de conferir IDs e preços, o seed pode preencher lacunas sem sobrescrever preços ou repor estoque existente. Teste em uma cópia com backup e confira permissões/RLS antes da adoção.
+- **Exercício da Aula 17:** o [modelo histórico](../db/historico/README.md) normalizava os dados com `bairro_id` e `itens_pedido` e não atende à API atual. Não execute seus scripts destrutivos no banco do grupo. A migração aditiva recusa esse modelo.

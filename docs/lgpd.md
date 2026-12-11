@@ -2,13 +2,15 @@
 
 ## 1. Inventário dos dados
 
+A API atual usa PostgreSQL para usuários e pedidos. Referências a arquivos de dados em evidências de aulas anteriores descrevem outros ambientes, não a implantação atual.
+
 | Dado | Onde fica | Para quê | Base legal | Quem vê | Até quando |
 |---|---|---|---|---|---|
-| E-mail | `data/usuarios.json` | Identificar o usuário e fazer login | Execução de contrato | Sistema e responsável pelo projeto | Enquanto a conta existir |
-| Nome | `data/usuarios.json` e `data/pedidos.json` | Identificar o cliente | Execução de contrato | Sistema e responsável pelo atendimento | Enquanto necessário para a conta ou pedido |
-| Telefone | `data/usuarios.json` | Contato com o cliente | Execução de contrato | Sistema e responsável pelo atendimento | Enquanto a conta existir ou for necessário |
-| Bairro | `data/pedidos.json` | Identificar a região de entrega | Execução de contrato | Responsáveis pelo atendimento e entrega | Enquanto o pedido precisar ser mantido |
-| Senha (hash) | `data/usuarios.json` | Verificar a senha no login | Execução de contrato | Sistema | Enquanto a conta existir |
+| E-mail | tabela `usuarios` | Identificar o usuário e fazer login | Execução de contrato | Sistema e responsável pelo projeto | Enquanto a conta existir |
+| Nome | tabelas `usuarios` e `pedidos` | Identificar o cliente | Execução de contrato | Sistema e responsável pelo atendimento | Enquanto necessário para a conta ou pedido |
+| Telefone | tabela `usuarios` | Contato com o cliente | Execução de contrato | Sistema e responsável pelo atendimento | Enquanto a conta existir ou for necessário |
+| Bairro | tabela `pedidos` | Identificar a região de entrega | Execução de contrato | Responsáveis pelo atendimento e entrega | Enquanto o pedido precisar ser mantido |
+| Senha (hash) | tabela `usuarios` | Verificar a senha no login | Execução de contrato | Sistema | Enquanto a conta existir |
 
 **Observação:** o projeto registra o bairro do pedido, mas não possui um campo específico de endereço completo.
 
