@@ -1,6 +1,7 @@
 
 import express from "express";
 import path from "node:path";
+import rotasSaude from "./rotas/saude.js";
 import rotasProdutos from "./rotas/produtos.js";
 import rotasPedidos from "./rotas/pedidos.js";
 import rotasAuth from "./rotas/auth.js";
@@ -32,6 +33,7 @@ app.use(express.json());
 app.use(express.static(path.join(import.meta.dirname, "..", "public")));
 
 // Rotas de produtos
+app.use(rotasSaude);
 app.use(rotasProdutos);
 app.use(rotasPedidos);
 app.use(rotasAuth);
