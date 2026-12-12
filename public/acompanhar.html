@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus pedidos - Delivery Dona Ju</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: #f7f7f7; }
+main { max-width: 800px; }
+.cartao {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+.cartao h3 { margin-bottom: 12px; }
+.detalhe {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+.etapa {
+  padding: 12px;
+  margin: 8px 0;
+  border-left: 4px solid #ddd;
+  color: #777;
+}
+.concluida {
+  border-color: #168b3b;
+  color: #168b3b;
+  background: #f0faf3;
+}
+.atual {
+  font-weight: bold;
+  border-color: #e6002d;
+}
+.cancelado { color: #e6002d; }
+.total {
+  color: #168b3b;
+  font-size: 21px;
+  font-weight: bold;
+}
+button {
+  background: #e6002d;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 20px;
+  cursor: pointer;
+  margin: 5px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 10px 0;
+}
+#mensagem { margin: 15px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Delivery Dona Ju</h1>
+  <p>Seu pedido, do preparo até sua casa.</p>
+  <nav>
+    <ul>
+      <li><a href="index.html">Cardápio</a></li>
+      <li><a href="pedido.html">Fazer pedido</a></li>
+      <li><a href="acompanhar.html">Meus pedidos</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <h2>Meus pedidos</h2>
+  <button id="atualizar">Atualizar pedidos</button>
+  <button id="sair">Sair da conta</button>
+  <p id="mensagem" role="status"></p>
+  <div id="pedidos"></div>
+</main>
+
+<footer>
+  Delivery Dona Ju - Comida baiana feita no dia.
+</footer>
+
+<script>
+const token = sessionStorage.getItem("donaJuToken");
+const lista = document.getElementById("pedidos");
+const mensagem = document.getElementById("mensagem");
+const moeda = new Intl.NumberFormat("pt-BR", {
+  style: "currency", currency: "BRL"
+});
+
+const etapas = [
+  "recebido",
+  "em preparo",
+  "saiu para entrega",
+  "entregue"
+];
+
+const rotulos = [
+  "Pedido recebido",
+  "Preparando seu pedido",
+  "Saiu para entrega",
+  "Pedido entregue"
+];
+
+function criar(tag, texto, classe) {
+  const el = document.createElement(tag);
+  el.textContent = texto;
+  if (classe) el.className = classe;
+  return el;
+}
+
+function valor(n) {
+  return n != null && Number.isFinite(Number(n))
+    ? moeda.format(Number(n) / 100)
+    : "Não informado";
+}
+
+function detalhe(pai, nome, texto) {
+  const linha = criar("div", "", "detalhe");
+  linha.append(criar("span", nome), criar("strong", texto));
+  pai.append(linha);
+}
+
+function sair() {
+  sessionStorage.removeItem("donaJuToken");
+  lista.replaceChildren();
+  location.replace("pedido.html");
+}
+
+function montarPedido(p, aberto) {
+  const cartao = criar("details", "", "cartao");
+  cartao.dataset.pedido = p.id;
+  cartao.open = aberto;
+
+  cartao.append(criar("summary",
+    "Pedido #" + p.id + " - " + p.status + " - " + valor(p.total)));
+
+  if (p.criadoEm) {
+    cartao.append(criar("p",
+      new Date(p.criadoEm).toLocaleString("pt-BR", {
+        timeZone: "America/Bahia"
+      })));
+  }
+
+  cartao.append(criar("h3", "Acompanhe seu pedido"));
+
+  if (p.status === "cancelado") {
+    cartao.append(criar("p", "Pedido cancelado", "cancelado"));
+  } else {
+    const atual = etapas.indexOf(p.status);
+    etapas.forEach((status, i) => {
+      const classe = "etapa" +
+        (i <= atual ? " concluida" : "") +
+        (i === atual ? " atual" : "");
+
+      cartao.append(criar("div",
+        (i <= atual ? "✓ " : "○ ") + rotulos[i], classe));
+    });
+  }
+
+  cartao.append(criar("h3", "Detalhes da compra"));
+
+  const itens = Array.isArray(p.itens) ? p.itens : [];
+  for (const item of itens) {
+    detalhe(cartao,
+      item.qtd + "x " + item.nome,
+      valor(item.qtd * item.precoUnitario));
+  }
+
+  if (itens.length && itens.every(item =>
+      item.precoUnitario != null &&
+      Number.isFinite(Number(item.precoUnitario)) &&
+      Number.isFinite(Number(item.qtd)))) {
+    const subtotal = itens.reduce((s, i) =>
+      s + i.qtd * i.precoUnitario, 0);
+    detalhe(cartao, "Subtotal dos pratos", valor(subtotal));
+  }
+
+  detalhe(cartao, "Bairro", p.bairro || "Não informado");
+
+  detalhe(cartao, "Pagamento",
+    p.pagamento === "pix" ? "Pix" :
+    p.pagamento === "dinheiro" ? "Dinheiro" : "Não informado");
+
+  cartao.append(criar("p",
+    "Total: " + valor(p.total), "total"));
+
+  return cartao;
+}
+
+let carregando = false;
+
+async function carregar() {
+  if (!token || carregando) return;
+  carregando = true;
+
+  try {
+    const resposta = await fetch("/pedidos/meus", {
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store"
+    });
+
+    if (resposta.status === 401 || resposta.status === 403) {
+      sair();
+      return;
+    }
+
+    if (!resposta.ok) {
+      throw new Error("Não foi possível consultar os pedidos.");
+    }
+
+    const pedidos = await resposta.json();
+
+    if (!Array.isArray(pedidos)) {
+      throw new Error("Resposta inesperada do servidor.");
+    }
+
+    const primeiraCarga = !lista.children.length;
+    const abertos = new Set(
+      [...lista.querySelectorAll("details[open]")]
+        .map(el => el.dataset.pedido)
+    );
+
+    lista.replaceChildren();
+
+    if (!pedidos.length) {
+      mensagem.textContent = "Você ainda não possui pedidos.";
+      return;
+    }
+
+    pedidos.forEach((p, i) => {
+      lista.append(montarPedido(p,
+        primeiraCarga ? i === 0 : abertos.has(String(p.id))));
+    });
+
+    mensagem.textContent = "Atualizado às " +
+      new Date().toLocaleTimeString("pt-BR");
+
+  } catch (erro) {
+    mensagem.textContent = erro.message;
+  } finally {
+    carregando = false;
+  }
+}
+
+document.getElementById("atualizar").onclick = carregar;
+document.getElementById("sair").onclick = sair;
+
+if (!token) {
+  location.replace("pedido.html#meus-pedidos");
+} else {
+  carregar();
+  setInterval(carregar, 15000);
+}
+</script>
+</body>
+</html>
