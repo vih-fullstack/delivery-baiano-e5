@@ -6,12 +6,12 @@ Objetivo: clonar a versão revisada, subir Docker + Nginx/HTTPS, verificar o ess
 
 - **Banco novo:** a implantação do zero está bloqueada até alinhar `db/schema.sql` e `db/seed.sql` com os repositories e provar o fluxo em ambiente descartável. Veja [modelagem](modelagem.md). **Não execute o schema atual em um Supabase com dados.**
 - **Ensaio no banco de teste existente da equipe:** a responsável confirma que o banco é de teste, que as tabelas atendem ao contrato atual e que a coluna `pedidos.pagamento` existe. Não use banco de produção ou dados pessoais reais.
-- Defina a tag final aprovada após a validação. Substitua `TAG_VALIDADA` pelo nome real, não pelo texto literal.
+- A tag v1.1.0 foi validada localmente. Caso haja uma versão posterior, utilize a nova tag aprovada pela equipe.
 
 ```bash
 git clone https://github.com/vih-fullstack/delivery-baiano-e5.git
 cd delivery-baiano-e5
-git checkout TAG_VALIDADA
+git checkout v1.1.0
 git rev-parse --short HEAD
 cp .env.example .env
 ```
@@ -45,7 +45,7 @@ curl -ksi https://localhost:8443/saude
 | HTTP | 301 para HTTPS em localhost:8443. |
 | Produtos | 200, JSON do catálogo. Isso não confirma conexão com o banco, pois o catálogo atual vem do CSV. |
 | Pedidos sem token | 401. |
-| Saúde | 200 e versão correspondente à entrega; **a rota ainda não existe no código auditado, portanto não conte este teste como aprovado**. |
+| Saúde | 200 e versão correspondente à entrega; rota validada localmente na versão v1.1.0; teste HTTPS pelo Docker ainda pendente. |
 | Navegador e banco | Criar conta de teste com aceite, fazer login e finalizar um pedido na faixa de horário aceita; conferir o ID e o pagamento no banco de teste. |
 | Mobile | Abrir o cardápio e o formulário no modo dispositivo e verificar leitura, navegação e botões. |
 
@@ -57,3 +57,28 @@ O `-k` acima só serve para o certificado local autoassinado. Registre saída, v
 - API sobe, mas cadastro/pedido falha: confira localmente a conexão e o contrato do banco. Se o schema não for compatível, registre o bloqueio; não rode `DROP TABLE` nem improvise alteração no banco da equipe.
 - Sem internet ou Docker, mostre somente as evidências já validadas e diga que não houve demo ao vivo.
 - No fim, rode `docker compose down`. Remova pelo gerenciador de arquivos apenas o `.env` criado para a demonstração no computador do professor, sem apagar dados do Supabase; remova também a chave e o certificado temporários se a equipe não precisar conservar o clone de laboratório.
+
+## 5. Backup do banco
+
+Executar na pasta do projeto:
+
+npm run backup
+
+O arquivo será salvo na pasta backups/, protegida pelo .gitignore e .dockerignore. Não compartilhar o arquivo, pois contém dados pessoais.
+
+## 6. Teste de restauração
+
+Executar npm run restaurar -- seguido do caminho do arquivo gerado.
+
+A restauração utiliza um schema separado e uma transação desfeita ao final, preservando os dados originais.
+
+## 7. Conferência da versão
+
+Executar npm test e consultar GET /saude.
+
+A versão v1.1.0 foi validada localmente com 20 testes aprovados e nenhuma falha.
+
+## 8. Evidências e pendências
+
+Registrar os resultados em docs/validacao-final.md.
+A implantação com Docker, Nginx e HTTPS ainda precisa ser validada.
