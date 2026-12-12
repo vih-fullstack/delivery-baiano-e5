@@ -106,13 +106,19 @@ export function validarPedido(req, res, next) {
         }
     }
 
+    const { totalEsperado } = corpo;
+    if (totalEsperado !== undefined && (!Number.isSafeInteger(totalEsperado) || totalEsperado < 0)) {
+        throw new ErroValidacao("total esperado deve ser um inteiro não negativo");
+    }
+
     req.body = {
         cliente,
         bairro,
         hora,
         itens: itens.map(({ id, qtd }) => ({ id, qtd })),
         cupom,
-        pagamento
+        pagamento,
+        totalEsperado
     };
 
     next();

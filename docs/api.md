@@ -1,6 +1,6 @@
 # API — Delivery Dona Ju
 
-Referência do código em `3b637e2` (PR #128). Os códigos HTTP abaixo descrevem o contrato esperado; não são resultados de testes finais. Para subir o ambiente, consulte o [runbook](runbook-implantacao.md).
+Referência da versão candidata 1.1.0. Para resultados observados e limitações do ambiente, veja [validação final](validacao-final.md). Para subir o ambiente, consulte o [runbook](runbook-implantacao.md).
 
 - Com Docker e Nginx: `https://localhost:8443`.
 - Em desenvolvimento com `npm run api`: `http://localhost:3000`, com `.env` e banco compatíveis. Não use Go Live.
@@ -8,13 +8,20 @@ Referência do código em `3b637e2` (PR #128). Os códigos HTTP abaixo descrevem
 
 | Método e caminho | Acesso | Resposta de sucesso / comportamento |
 |---|---|---|
-| `GET /produtos` | Público | 200, pratos ativos do CSV; preço em centavos. |
-| `GET /produtos/:id` | Público | 200, detalhe pelo ID, ou 404 se não existe. A busca por ID não filtra o campo ativo. |
+| `GET /saude` | Público | 200, `{"status":"ok","versao":"1.1.0"}` nesta candidata; verifica o processo, não o banco. |
+| `GET /produtos` | Público | 200, pratos ativos do PostgreSQL, inclusive os ativos com estoque zero; preço em centavos. |
+| `GET /produtos/:id` | Público | 200 para produto ativo; 404 se inexistente ou inativo. |
+| `GET /admin/produtos` | Admin | 200, lista completa, incluindo inativos. |
+| `GET /admin/produtos/:id` | Admin | 200, detalhe do produto, mesmo inativo. |
+| `POST /admin/produtos` | Admin | 201, cria um produto. |
+| `PATCH /admin/produtos/:id` | Admin | 200, edita os campos enviados. |
+| `DELETE /admin/produtos/:id` | Admin | 204, desativa sem apagar o histórico. |
 | `POST /auth/cadastro` | Público | 201, cria perfil cliente; não devolve senha nem hash. |
 | `POST /auth/login` | Público | 200, devolve `{ "token": "..." }`. |
 | `GET /auth/eu` | Autenticado | 200, dados da própria conta sem hash. |
 | `DELETE /auth/conta` | Cliente | 200, anonimiza a conta e o nome nos pedidos associados. |
-| `POST /pedidos` | Cliente | 201, cria o pedido para o usuário autenticado e devolve ID, itens, total e pagamento. |
+| `POST /pedidos/cotacao` | Cliente | 200, calcula subtotal, taxa, desconto e total sem gravar ou reservar estoque. |
+| `POST /pedidos` | Cliente | 201, grava pedido e baixa estoque na mesma transação; devolve ID, itens, total e pagamento. |
 | `GET /pedidos/meus` | Cliente | 200, lista os próprios pedidos, mais recentes primeiro. |
 | `GET /pedidos/:id` | Autenticado | 200, detalhe; o cliente só pode acessar seu próprio pedido. |
 | `GET /pedidos` | Cozinha e admin | 200, fila sem pedidos entregues ou cancelados. |
@@ -39,9 +46,11 @@ Exemplo fictício de pedido, sem cupom:
 }
 ```
 
+- **Produto (admin):** `nome`, `preco` inteiro de 1 a 1.000.000 centavos, `estoque` inteiro não negativo, `descricao` opcional e `ativo` booleano opcional. Na edição, envie apenas os campos a alterar. O corpo das respostas inclui `id`, `nome`, `descricao`, `preco`, `estoque` e `ativo`.
+- **Cotação:** usa o mesmo corpo do pedido e devolve `subtotal`, `taxa`, `desconto` e `total` em centavos. Na confirmação, mande `totalEsperado` para recusar o pedido se o total tiver mudado desde a cotação.
 - **Status:** `{"status":"em preparo"}`. Valores aceitos: recebido, em preparo, saiu para entrega, entregue e cancelado.
 - **Erros:** `{ "erro": "mensagem" }`. 400 para validação; 401 para autenticação ausente ou inválida; 403 para perfil não autorizado ou pedido de outro cliente; 404 para recurso ou rota inexistente; 500 para falha interna.
 
-## Limites observados
+## Regras e limites observados
 
-O servidor calcula o total em centavos: subtotal menos desconto aplicável mais taxa do bairro. O mínimo é R$ 30,00 em produtos; o horário aceito é das 11h até antes das 22h. Cada item persistido carrega seu preço unitário na compra. A hora do pedido chega no corpo da requisição. Não há rota `GET /saude`, cotação antes da confirmação ou CRUD administrativo de produtos registrado no código auditado. A checagem de estoque usa o catálogo em memória; não há baixa persistente. Consulte [modelagem](modelagem.md) e [validação final](validacao-final.md).
+O mínimo é R$ 30,00 em produtos; o horário aceito é das 11h até antes das 22h. A hora chega no corpo da requisição; a página usa o horário de Salvador. A confirmação revalida preço e estoque, preserva o preço unitário da compra, aplica o desconto quando cabível e bloqueia a venda da última unidade a dois clientes. A cotação não é reserva. Cancelar um pedido não repõe estoque automaticamente; ajuste o estoque na área administrativa, se cabível. A reposição é manual; não há reset automático de estoque por dia.

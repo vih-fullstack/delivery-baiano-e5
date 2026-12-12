@@ -1,42 +1,32 @@
--- db/seed.sql - Dados iniciais do Delivery Baiano E5
--- Rodar depois do schema.sql
+-- Dados fictícios para o banco criado por db/schema.sql.
+-- Repetir este script não sobrescreve dados operacionais nem repõe estoque.
+BEGIN;
 
-SET client_encoding TO 'UTF8';
+INSERT INTO public.bairros (nome, taxa_entrega) VALUES
+    ('Rio Vermelho', 500), ('Barra', 600), ('Pituba', 700), ('Itapuã', 900)
+ON CONFLICT (nome) DO NOTHING;
 
--- Bairros e taxas de entrega
-INSERT INTO bairros (nome, taxa_entrega) VALUES
-    ('Rio Vermelho', 500),
-    ('Barra', 600),
-    ('Pituba', 700),
-    ('Itapuã', 900);
+INSERT INTO public.cupons (codigo, percentual, apenas_primeira_compra) VALUES
+    ('PRIMEIRA10', 10, true)
+ON CONFLICT (codigo) DO NOTHING;
 
--- Produtos do cardápio da equipe E5
-INSERT INTO produtos (nome, descricao, preco_centavos, estoque_dia, ativo) VALUES
-    ('Acarajé', 'Bolinho de feijão-fradinho frito no dendê.', 1290, 30, true),
-    ('Bobó de camarão', 'Creme de aipim com camarão.', 3890, 20, true),
-    ('Moqueca de banana', 'Moqueca preparada com banana-da-terra.', 2800, 15, true),
-    ('Caruru Baiano', 'Prato tradicional preparado com quiabo.', 2800, 10, true),
-    ('Moqueca Baiana de Peixe', 'Peixe preparado com leite de coco e dendê.', 2800, 0, false),
-    ('Xinxim de Galinha', 'Prato tradicional baiano preparado com galinha.', 3500, 12, true);
+-- IDs e preços mantêm o vínculo com o catálogo das aulas.
+-- Prato 5 ativo com estoque zero para demonstrar "Esgotado".
+LOCK TABLE public.produtos IN SHARE ROW EXCLUSIVE MODE;
+INSERT INTO public.produtos (id, nome, descricao, preco_centavos, estoque_dia, ativo)
+OVERRIDING SYSTEM VALUE VALUES
+    (1, 'Acarajé', 'Bolinho de feijão-fradinho frito no dendê.', 1990, 30, true),
+    (2, 'Bobó de camarão', 'Creme de aipim com camarão.', 4490, 20, true),
+    (3, 'Moqueca de banana', 'Moqueca preparada com banana-da-terra.', 3290, 15, true),
+    (4, 'Caruru Baiano', 'Prato tradicional preparado com quiabo.', 3490, 10, true),
+    (5, 'Moqueca Baiana de Peixe', 'Peixe preparado com leite de coco e dendê.', 4990, 0, true),
+    (6, 'Xinxim de Galinha', 'Prato tradicional baiano preparado com galinha.', 3990, 12, true)
+ON CONFLICT DO NOTHING;
 
--- Cupom de desconto
-INSERT INTO cupons (codigo, percentual, apenas_primeira_compra) VALUES
-    ('PRIMEIRA10', 10, true);
+SELECT setval(pg_get_serial_sequence('public.produtos', 'id'),
+    GREATEST((SELECT COALESCE(MAX(id), 1) FROM public.produtos),
+             (SELECT last_value FROM public.produtos_id_seq)), true);
 
--- Pedido 1: Joana, 3 acarajés para a Barra
-INSERT INTO pedidos (cliente, telefone, bairro_id, endereco, forma_pagamento,
-                     subtotal_centavos, taxa_entrega_centavos, total_centavos)
-VALUES ('Joana', '71999990000', 2, 'Rua das Flores, 10', 'pix', 3870, 600, 4470);
-
-INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario_centavos)
-VALUES (1, 1, 3, 1290);
-
--- Pedido 2: Carlos, moqueca de banana e xinxim para Itapuã
-INSERT INTO pedidos (cliente, telefone, bairro_id, endereco, forma_pagamento,
-                     subtotal_centavos, taxa_entrega_centavos, total_centavos, status)
-VALUES ('Carlos', '71988887777', 4, 'Rua do Farol, 200', 'dinheiro', 6300, 900, 7200, 'em preparo');
-
-INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario_centavos)
-VALUES
-    (2, 3, 1, 2800),
-    (2, 6, 1, 3500);
+-- Sem senhas padrão: crie cliente pelo cadastro com aceite, e cozinha/admin
+-- com src/criar-usuario.js usando senhas temporárias locais.
+COMMIT;

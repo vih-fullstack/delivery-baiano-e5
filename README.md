@@ -32,7 +32,7 @@ O ambiente local usado nesses exercícios requer Node.js 26.
 
 ## Situação
 
-Sprints 1 a 4 com regras de negócio, autenticação, persistência de usuários e pedidos e configuração Docker com HTTPS. Cadastro, login e Pix/dinheiro estão integrados ao formulário no código após o PR #128. A confirmação ponta a ponta na versão final continua pendente. O catálogo da API ainda vem do CSV; faltam CRUD administrativo, baixa persistente de estoque, prévia de valores do pedido, alinhamento do SQL.
+O projeto possui cadastro, login, autenticação JWT, acompanhamento de pedidos, rota de saúde, backup e restauração. A integração do catálogo PostgreSQL, controle de estoque, cotação e painel da equipe está em validação.
 
 Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
@@ -105,24 +105,13 @@ node src/listar-pedidos.js
 | 4 | Fechei o terminal, abri outro e rodei node src/listar-pedidos.js | 2 pedido(s) no arquivo, #1 e #2 | Sim |
 | 5 | Busquei o pedido 99 | O pedido 99 não existe | Sim |
 
-## Banco de dados - PostgreSQL (exercício da Aula 17)
+## Banco de dados - PostgreSQL
 
-**Somente para um banco descartável de exercícios.** O schema recria tabelas e não corresponde aos repositories da API atual. Não execute no banco da equipe.
+Os exercícios originais estão em db/historico/.
 
-Para testar sem instalar nada: db-fiddle.com, Database PostgreSQL 17.
-Cole o `db/schema.sql` e, embaixo, o `db/seed.sql` no painel Schema SQL,
-as consultas do `db/consultas.sql` no Query SQL, e clique em Run.
-Na máquina, precisa do PostgreSQL 16 ou mais novo e do pgAdmin 4.
-1. No pgAdmin: Databases > Create > Database, nome `delivery`.
-2. Botão direito no `delivery` > Query Tool > Open File > `db/schema.sql` > F5.
-3. Open File > `db/seed.sql` > F5.
-4. Para conferir: `db/consultas.sql`, uma consulta por vez.
-Para recomeçar do zero, rode o `schema.sql` e o `seed.sql` de novo.
-Pelo psql (SQL Shell, no Windows), as barras do caminho são `/`:
-\c delivery
-\i 'D:/projetos/delivery-baiano-e5/db/schema.sql'
-\i 'D:/projetos/delivery-baiano-e5/db/seed.sql'
+Para um banco novo e descartável, utilize o schema e o seed atuais. Para um banco existente, faça backup e valide a migração antes de executar alterações.
 
+Consulte docs/runbook-implantacao.md.
 
 ## Configuração (.env)
 
@@ -229,6 +218,10 @@ O sistema registra a modalidade escolhida, sem processar
 transações financeiras automaticamente.
 
 ## Testes automatizados
+
+A suíte integrada exige TEST_DATABASE_URL apontando para um PostgreSQL local descartável. Nunca execute esses testes no Supabase compartilhado.
+
+Os resultados anteriores não comprovam o funcionamento da nova integração.
 
 Para conferir a versão final, execute `npm test` e registre o commit, ambiente e resultado em [validação final](docs/validacao-final.md). A lista abaixo preserva o registro anterior; não representa uma nova execução nesta revisão.
 

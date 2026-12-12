@@ -1,11 +1,17 @@
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import pool from "../src/db.js";
 import jwt from "jsonwebtoken";
-import app from "../src/app.js";
-import { SEGREDO_JWT } from "../src/config/auth.js";
+// A suíte cria contas e pedidos. Nunca use o banco compartilhado para executá-la.
+const urlTeste = process.env.TEST_DATABASE_URL;
+if (!urlTeste || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(urlTeste).hostname)) {
+    throw new Error("Configure TEST_DATABASE_URL com um PostgreSQL local descartável, após schema e seed.");
+}
+process.env.DATABASE_URL = urlTeste;
+process.env.DATABASE_SSL = "disable";
+const { default: app } = await import("../src/app.js");
+const { SEGREDO_JWT } = await import("../src/config/auth.js");
+const { default: pool } = await import("../src/db.js");
 
 let servidor;
 
@@ -14,7 +20,7 @@ before(() => new Promise((pronto) => {
 }));
 
 after(async () => {
-    servidor.close();
+    await new Promise((resolve, reject) => servidor.close(erro => erro ? reject(erro) : resolve()));
     await pool.end();
 });
 
@@ -320,10 +326,96 @@ test("Pedido com pagamento inválido ou ausente responde 400", async () => {
     }
 });
 
-test("GET /saude diz a versão e se o banco responde", async () => {
+test("GET /saude informa a versão sem expor configuração", async () => {
     const resposta = await fetch(url("/saude"));
+    assert.equal(resposta.status, 200);
+    const { default: fs } = await import("node:fs/promises");
+    const { version } = JSON.parse(await fs.readFile(new URL("../package.json", import.meta.url), "utf8"));
     const corpo = await resposta.json();
-    const pacote = JSON.parse(readFileSync("package.json", "utf8"));
-    assert.equal(corpo.versao, pacote.version);
-    assert.equal(resposta.status, corpo.banco === "ok" ? 200 : 503);
+    assert.equal(corpo.status, "ok");
+    assert.equal(corpo.versao, version);
+    assert.equal(corpo.banco, "ok");
+    assert.ok(Number.isFinite(Date.parse(corpo.horario)));
+});
+
+test("CRUD administrativo, cotação e última unidade concorrente", async () => {
+    const { cadastrar } = await import("../src/services/authService.js");
+    const { randomUUID } = await import("node:crypto");
+    const chave = randomUUID().slice(0, 8);
+    const senha = "SenhaTemporaria123!";
+    const acessar = async (perfil) => {
+        const email = `e5-${perfil}-${randomUUID()}@example.test`;
+        const nome = "Pessoa de Teste";
+        if (perfil === "cliente") {
+            const resposta = await fetch(url("/auth/cadastro"), {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nome, email, senha, aceitouPrivacidade: true })
+            });
+            assert.equal(resposta.status, 201);
+        } else {
+            await cadastrar({ nome, email, senha }, perfil);
+        }
+        const resposta = await fetch(url("/auth/login"), {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, senha })
+        });
+        assert.equal(resposta.status, 200);
+        return (await resposta.json()).token;
+    };
+    const admin = await acessar("admin");
+    const cozinha = await acessar("cozinha");
+    const cliente = await acessar("cliente");
+    const outroCliente = await acessar("cliente");
+    const req = (caminho, token, method = "GET", dados) => fetch(url(caminho), {
+        method,
+        headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(dados ? { "Content-Type": "application/json" } : {})
+        },
+        body: dados ? JSON.stringify(dados) : undefined
+    });
+    const rota = "/admin/produtos";
+    const produto = { nome: `Prato de teste ${chave}`, preco: 3200, estoque: 1 };
+    assert.equal((await req(rota)).status, 401);
+    for (const perfil of [cliente, cozinha]) {
+        assert.equal((await req(rota, perfil, "POST", produto)).status, 403);
+    }
+    assert.equal((await req(rota, admin, "POST", { ...produto, estoque: -1 })).status, 400);
+    const criado = await req(rota, admin, "POST", produto);
+    assert.equal(criado.status, 201);
+    const { id } = await criado.json();
+    const caminho = `${rota}/${id}`;
+    assert.equal((await req(caminho, admin)).status, 200);
+    const alterado = await req(caminho, admin, "PATCH", { preco: 3500 });
+    assert.equal(alterado.status, 200);
+    assert.equal((await alterado.json()).preco, 3500);
+
+    const pedido = {
+        cliente: "Pessoa de Teste", bairro: "Barra", hora: 12,
+        itens: [{ id, qtd: 1 }], pagamento: "pix"
+    };
+    const cotacao = await req("/pedidos/cotacao", cliente, "POST", pedido);
+    assert.equal(cotacao.status, 200);
+    assert.deepEqual(await cotacao.json(), { subtotal: 3500, taxa: 600, desconto: 0, total: 4100 });
+    assert.equal((await (await req(`/produtos/${id}`)).json()).estoque, 1);
+    assert.equal((await req("/pedidos", cliente, "POST", { ...pedido, totalEsperado: 3800 })).status, 400);
+    assert.equal((await req("/pedidos", cliente, "POST", { ...pedido, itens: [...pedido.itens, ...pedido.itens] })).status, 400);
+
+    const tentativas = await Promise.all([cliente, outroCliente].map(token =>
+        req("/pedidos", token, "POST", { ...pedido, totalEsperado: 4100 })
+    ));
+    assert.deepEqual(tentativas.map(resposta => resposta.status).sort(), [201, 400]);
+    const salvo = await tentativas.find(resposta => resposta.status === 201).json();
+    assert.equal(salvo.itens[0].precoUnitario, 3500);
+    assert.equal(salvo.pagamento, "pix");
+    const fila = await req("/pedidos", cozinha);
+    assert.equal(fila.status, 200);
+    assert.ok((await fila.json()).some(item => item.id === salvo.id));
+    const atualizar = await req(`/pedidos/${salvo.id}/status`, cozinha, "PATCH", { status: "em preparo" });
+    assert.equal(atualizar.status, 200);
+    assert.equal((await atualizar.json()).status, "em preparo");
+    assert.equal((await (await req(`/produtos/${id}`)).json()).estoque, 0);
+    assert.equal((await req(caminho, admin, "DELETE")).status, 204);
+    assert.equal((await req(`/produtos/${id}`)).status, 404);
+    assert.equal((await (await req(caminho, admin)).json()).ativo, false);
 });

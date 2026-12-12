@@ -4,8 +4,8 @@ Objetivo: clonar a versão revisada, subir Docker + Nginx/HTTPS, verificar o ess
 
 ## 1. Preparar o banco e obter a versão
 
-- **Banco novo:** a implantação do zero está bloqueada até alinhar `db/schema.sql` e `db/seed.sql` com os repositories e provar o fluxo em ambiente descartável. Veja [modelagem](modelagem.md). **Não execute o schema atual em um Supabase com dados.**
-- **Ensaio no banco de teste existente da equipe:** a responsável confirma que o banco é de teste, que as tabelas atendem ao contrato atual e que a coluna `pedidos.pagamento` existe. Não use banco de produção ou dados pessoais reais.
+- **Banco novo:** utilizar db/schema.sql e db/seed.sql em um banco vazio de teste. A compatibilidade deve ser validada.
+- **Banco existente:** realizar backup e validar db/migrar-supabase.sql em uma copia descartavel antes de aplicar a migracao. Nao executar scripts historicos no banco da equipe.
 - A tag v1.1.0 foi validada localmente. Caso haja uma versão posterior, utilize a nova tag aprovada pela equipe.
 
 ```bash
@@ -43,7 +43,7 @@ curl -ksi https://localhost:8443/saude
 | Checagem | Esperado para a entrega |
 |---|---|
 | HTTP | 301 para HTTPS em localhost:8443. |
-| Produtos | 200, JSON do catálogo. Isso não confirma conexão com o banco, pois o catálogo atual vem do CSV. |
+| Produtos | HTTP 200 e catalogo consultado no PostgreSQL. Validacao pendente apos integracao. |
 | Pedidos sem token | 401. |
 | Saúde | 200 e versão correspondente à entrega; rota validada localmente na versão v1.1.0; teste HTTPS pelo Docker ainda pendente. |
 | Navegador e banco | Criar conta de teste com aceite, fazer login e finalizar um pedido na faixa de horário aceita; conferir o ID e o pagamento no banco de teste. |
