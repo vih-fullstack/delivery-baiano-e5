@@ -1,137 +1,76 @@
-# LGPD – Inventário de Dados Pessoais
+# LGPD – Proteção de Dados no Delivery Baiano E5
 
-## 1. Inventário dos dados
+## 1. Dados pessoais armazenados
 
-| Dado | Onde fica | Para quê | Base legal | Quem vê | Até quando |
-|---|---|---|---|---|---|
-| E-mail | `data/usuarios.json` | Identificar o usuário e fazer login | Execução de contrato | Sistema e responsável pelo projeto | Enquanto a conta existir |
-| Nome | `data/usuarios.json` e `data/pedidos.json` | Identificar o cliente | Execução de contrato | Sistema e responsável pelo atendimento | Enquanto necessário para a conta ou pedido |
-| Telefone | `data/usuarios.json` | Contato com o cliente | Execução de contrato | Sistema e responsável pelo atendimento | Enquanto a conta existir ou for necessário |
-| Bairro | `data/pedidos.json` | Identificar a região de entrega | Execução de contrato | Responsáveis pelo atendimento e entrega | Enquanto o pedido precisar ser mantido |
-| Senha (hash) | `data/usuarios.json` | Verificar a senha no login | Execução de contrato | Sistema | Enquanto a conta existir |
+O sistema utiliza PostgreSQL para armazenar os dados dos usuários e pedidos. A auditoria é registrada em arquivo.
 
-**Observação:** o projeto registra o bairro do pedido, mas não possui um campo específico de endereço completo.
+| Dado | Onde fica | Finalidade |
+|---|---|---|
+| Nome | Tabela `usuarios` e tabela `pedidos` | Identificar o cliente |
+| E-mail | Tabela `usuarios` | Identificar o usuário e permitir o login |
+| Telefone | Tabela `usuarios` | Entrar em contato com o cliente |
+| Hash da senha | Tabela `usuarios` | Verificar a senha no login |
+| Bairro | Tabela `pedidos` | Identificar a região de entrega |
+| Dados do pedido | Tabela `pedidos` | Registrar itens, valores, pagamento e status |
+| Registros de auditoria | Arquivo `data/auditoria.log` | Registrar ações realizadas no sistema |
 
-## 2. O que dá para deixar de guardar?
+O projeto registra o bairro do pedido, mas não possui um campo específico para endereço completo.
 
-Os dados pessoais que não forem mais necessários para o funcionamento da conta ou para o atendimento dos pedidos podem ser excluídos, respeitando possíveis obrigações legais de conservação.
+## 2. Uso e armazenamento dos dados
 
-Também é importante evitar guardar informações que não sejam necessárias para o serviço de entrega.
+Os dados pessoais devem ser utilizados somente para as finalidades necessárias ao funcionamento do delivery, como cadastro, login, atendimento e entrega dos pedidos.
 
-## 3. Como o cliente pede para ver ou apagar?
+Informações que não forem mais necessárias devem ser avaliadas para exclusão ou anonimização, respeitando as obrigações legais de conservação.
 
-O cliente pode entrar em contato com o responsável pelo Delivery Baiano e solicitar acesso aos seus dados ou a exclusão das informações pessoais.
+## 3. Direitos dos clientes
 
-O pedido deve ser analisado antes da exclusão, verificando se existe alguma obrigação legal que exija a conservação dos dados.
+O cliente poderá solicitar acesso, correção ou exclusão de seus dados pessoais entrando em contato com a administração do delivery.
 
-## 4. O que nunca sai do sistema?
+Antes de realizar qualquer alteração, a identidade do solicitante deverá ser confirmada para evitar acesso indevido às informações.
 
-A senha original do cliente nunca deve ser armazenada ou exibida. O sistema guarda somente o hash da senha, que é utilizado para verificar o login.
+## 4. Proteção das informações
 
-O segredo utilizado para gerar os tokens também deve permanecer protegido no arquivo `.env`, que não deve ser enviado ao GitHub.
+As senhas originais não são armazenadas. O sistema utiliza `bcryptjs` para gerar hashes e verificar as senhas durante o login.
 
-Os dados pessoais devem ser protegidos contra acesso não autorizado.
+O segredo utilizado para gerar os tokens JWT deve permanecer protegido em variável de ambiente. O arquivo `.env` não pode ser enviado ao GitHub.
 
+Tokens, senhas e dados pessoais não devem ser compartilhados em prints, grupos de mensagens ou arquivos sem necessidade e autorização.
 
-# LGPD no Delivery
+## 5. Consentimento e aviso de privacidade
 
-Equipe e5 - versão de 03/12/2026
+Durante o cadastro, o sistema registra a versão do aviso de privacidade e a data do aceite quando o cliente aceita o aviso.
 
-## 1. Os dados pessoais que o sistema guarda
+O registro do consentimento é armazenado junto aos dados do usuário. A equipe deve respeitar a finalidade informada e as bases legais aplicáveis ao tratamento dos dados.
 
-| Dado | Onde fica | Para quê | Base legal | Quem vê | Até quando |
-|---|---|---|---|---|---|
-| E-mail | data/usuarios.json | Entrar no sistema (login) | Execução do contrato | O próprio cliente | Enquanto a conta existir |
-| Nome | data/usuarios.json e registro dos pedidos | Identificar o cliente | Execução do contrato | Cliente e pessoas autorizadas | Enquanto for necessário para o cadastro e os pedidos |
-| Telefone | data/usuarios.json | Entrar em contato com o cliente, quando necessário | Execução do contrato, quando necessário ao serviço | Pessoas autorizadas | Enquanto for necessário para o atendimento |
-| Endereço de entrega (bairro) | Registro dos pedidos | Identificar o local da entrega | Execução do contrato | Pessoas autorizadas responsáveis pelo pedido | Enquanto for necessário para a entrega e as obrigações legais |
-| Senha (só o hash) | data/usuarios.json | Permitir o acesso seguro à conta | Execução do contrato | Sistema de autenticação | Enquanto a conta existir |
+## 6. Exclusão da conta
 
-## 2. O que a equipe pode deixar de guardar
+O cliente autenticado pode solicitar a exclusão da própria conta pela rota `DELETE /auth/conta`.
 
-A equipe pode deixar de guardar informações que não são necessárias para o funcionamento do delivery. O telefone, por exemplo, pode ser opcional quando não houver necessidade de entrar em contato com o cliente.
+Conforme a implementação atual, o sistema:
+- Substitui o nome do usuário por "Cliente removido".
+- Remove o e-mail e o telefone.
+- Remove o hash da senha e o registro de consentimento.
+- Registra a data da anonimização.
+- Substitui o nome do cliente nos pedidos por "Cliente removido".
 
-Também não é necessário guardar a senha original do usuário, apenas o hash. Os dados de pedidos antigos não devem ficar armazenados por tempo indeterminado sem uma finalidade.
-
-## 3. Como o cliente pede para ver, corrigir ou apagar os dados dele
-
-O cliente poderá entrar em contato com a administração do delivery para solicitar acesso aos seus dados, corrigir informações incorretas ou pedir a exclusão dos dados pessoais.
-
-Antes de realizar qualquer alteração, será necessário confirmar a identidade do cliente para evitar que outras pessoas tenham acesso às suas informações. A exclusão deverá respeitar as obrigações legais de armazenamento.
-
-## 4. O que nunca sai do sistema
-
-As senhas, os hashes, os tokens de acesso e o segredo JWT não devem ser compartilhados.
-
-Os dados pessoais dos clientes também não devem ser divulgados em prints, grupos de WhatsApp ou planilhas sem autorização e necessidade.
-
-Os arquivos que possuem informações pessoais e o arquivo .env não devem ser enviados ao GitHub. Cada integrante deve respeitar as permissões de acesso e a política de segurança da equipe.
-
-
-# LGPD no Delivery
-
-Equipe e5 - versão de 03/12/2026
-
-## 1. Os dados pessoais que o sistema guarda
-
-| Dado | Onde fica | Para quê | Base legal | Quem vê | Até quando |
-|---|---|---|---|---|---|
-| E-mail | data/usuarios.json | Entrar no sistema (login) | Execução do contrato | O próprio cliente | Enquanto a conta existir |
-| Nome | data/usuarios.json e registro dos pedidos | Identificar o cliente | Execução do contrato | Cliente e pessoas autorizadas | Enquanto for necessário para o cadastro e os pedidos |
-| Telefone | data/usuarios.json | Entrar em contato com o cliente, quando necessário | Execução do contrato, quando necessário ao serviço | Pessoas autorizadas | Enquanto for necessário para o atendimento |
-| Endereço de entrega (bairro) | Registro dos pedidos | Identificar o local da entrega | Execução do contrato | Pessoas autorizadas responsáveis pelo pedido | Enquanto for necessário para a entrega e as obrigações legais |
-| Senha (só o hash) | data/usuarios.json | Permitir o acesso seguro à conta | Execução do contrato | Sistema de autenticação | Enquanto a conta existir |
-
-## 2. O que a equipe pode deixar de guardar
-
-A equipe pode deixar de guardar informações que não são necessárias para o funcionamento do delivery. O telefone, por exemplo, pode ser opcional quando não houver necessidade de entrar em contato com o cliente.
-
-Também não é necessário guardar a senha original do usuário, apenas o hash. Os dados de pedidos antigos não devem ficar armazenados por tempo indeterminado sem uma finalidade.
-
-## 3. Como o cliente pede para ver, corrigir ou apagar os dados dele
-
-O cliente poderá entrar em contato com a administração do delivery para solicitar acesso aos seus dados, corrigir informações incorretas ou pedir a exclusão dos dados pessoais.
-
-Antes de realizar qualquer alteração, será necessário confirmar a identidade do cliente para evitar que outras pessoas tenham acesso às suas informações. A exclusão deverá respeitar as obrigações legais de armazenamento.
-
-## 4. O que nunca sai do sistema
-
-As senhas, os hashes, os tokens de acesso e o segredo JWT não devem ser compartilhados.
-
-Os dados pessoais dos clientes também não devem ser divulgados em prints, grupos de WhatsApp ou planilhas sem autorização e necessidade.
-
-Os arquivos que possuem informações pessoais e o arquivo .env não devem ser enviados ao GitHub. Cada integrante deve respeitar as permissões de acesso e a política de segurança da equipe.
-
-## 5. Consentimento
-
-O cliente precisa aceitar o aviso de privacidade para realizar o cadastro. O aviso está disponível em /privacidade.html.
-
-O sistema guarda a versão do aviso e a data do aceite como comprovante do consentimento.
-
-As contas da cozinha e da administração não precisam desse consentimento, pois possuem como base legal o contrato de trabalho.
-
-## 6. Excluir a conta
-
-O cliente pode excluir sua própria conta pela rota DELETE /auth/conta.
-
-O nome é substituído por "Cliente removido", o e-mail e o telefone ficam como null, e o hash da senha e o consentimento são removidos.
-
-Os pedidos permanecem armazenados sem o nome do cliente, pois os valores são necessários para a contabilidade.
-
-A exclusão acontece no momento da solicitação. Após a exclusão, o login retorna o erro 401. O cliente poderá realizar um novo cadastro utilizando o mesmo e-mail.
+Os pedidos permanecem armazenados no banco de dados, incluindo o vínculo pelo identificador do usuário. Portanto, a exclusão da conta não significa que todos os registros relacionados ao pedido sejam apagados.
 
 ## 7. Auditoria
 
-| Campo | Exemplo | Por que guardar |
-|---|---|---|
-| em | 2026-12-04T14:00:00Z | Identificar o horário do acesso |
-| usuarioId | 6 | Identificar quem realizou a ação |
-| caminho | /auth/conta | Identificar a rota acessada |
-| status | 200 | Verificar o resultado da requisição |
-| ip | ::1 | Identificar a origem do acesso |
+O sistema registra informações de auditoria em `data/auditoria.log`, por meio do middleware `src/middlewares/auditar.js`.
 
-**O que nunca entra na auditoria:** senhas, tokens, dados sensíveis e o corpo completo das requisições.
+| Campo | Finalidade |
+|---|---|
+| `em` | Registrar data e hora da ação |
+| `usuarioId` | Identificar o usuário, quando autenticado |
+| `perfil` | Identificar o perfil de acesso |
+| `metodo` | Registrar o método HTTP utilizado |
+| `caminho` | Identificar a rota acessada |
+| `status` | Registrar o resultado da requisição |
+| `ip` | Registrar o endereço IP |
 
-**Quem pode ler:** somente a administração autorizada.
+A auditoria é aplicada às rotas iniciadas por `/auth`, `/pedidos` e `/relatorios`.
 
-**Por quanto tempo fica:** 6 meses, conforme o guia da atividade.
+O middleware não registra diretamente senhas, tokens ou o corpo completo das requisições. O acesso aos arquivos de auditoria deve ser restrito às pessoas autorizadas.
+
+**Observação:** o código verificado não comprova uma rotina automática de exclusão dos registros após seis meses. O prazo de retenção deverá ser definido e documentado pela equipe.

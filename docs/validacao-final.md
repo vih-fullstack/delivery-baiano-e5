@@ -12,10 +12,10 @@
 | US14/US17 | Admin altera o cardápio; cliente e cozinha não podem. | Controle de perfil presente em outras rotas; **bloqueado**: não há CRUD de produtos para demonstrar. |
 | Should | Cupom na primeira compra, pedidos da própria conta, CSV de vendas. | Implementação encontrada; **pendente** de revalidar na versão final, se houver tempo. |
 | Segurança | Hash, aceite e logs sem segredos; 401 sem token, 403 com perfil errado, 400 para entrada inválida. | Conferir permissões, hashes e logs com dados fictícios; **pendente**. |
-| Código | `npm test` verde e revisão por outra pessoa da equipe. | **Aprovado:** 20 testes executados, 20 aprovados e nenhuma falha após o merge do PR #131. Revisão por outro integrante a confirmar. |
+| Código | `npm test` verde e revisão por outra pessoa da equipe. | **Resultado histórico:** 20 testes aprovados e nenhuma falha, conforme registro da equipe em 11/12/2026. A execução ocorreu na branch `fix/acompanhar-pedido`, antes do merge do PR #133. Nova execução após a integração e revisão por outro integrante permanecem pendentes. |
 | Implantação | Clone limpo, banco preparado, Docker + Nginx + HTTPS em até 3 min. | Arquivos Docker e Nginx existem. **Bloqueio** para banco do zero: SQL não corresponde aos repositories. |
 | Implantação | `GET /saude` responde a versão. | **Aprovado localmente:** HTTP 200, versão 1.1.0 e banco conectado. |
-| Implantação | Tela de celular e tag da versão apresentada. | **Pendente** de repetir no código final e identificar a tag adequada. |
+| Implantação | Tela de celular e tag da versão apresentada. | Tag `v1.1.0` identificada no GitHub, apontando para o commit `e0c79f7`. Ensaio em tela de celular e apresentação da versão ainda pendentes. |
 
 ## Ensaio e evidência
 

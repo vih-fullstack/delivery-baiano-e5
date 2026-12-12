@@ -76,7 +76,7 @@ A restauração utiliza um schema separado e uma transação desfeita ao final, 
 
 Executar npm test e consultar GET /saude.
 
-A versão v1.1.0 foi validada localmente com 20 testes aprovados e nenhuma falha.
+O registro histórico da equipe informa 20 testes aprovados e nenhuma falha na versão 1.1.0. Esse resultado deve ser apresentado como histórico, não como uma nova execução realizada durante esta revisão.
 
 ## 8. Evidências e pendências
 

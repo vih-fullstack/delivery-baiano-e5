@@ -83,6 +83,8 @@ As duas falhas foram registradas em issues específicas, corrigidas e integradas
 
 **Resultado:** suíte automatizada aprovada no código integrado.
 
+**Observação sobre evidências:** o resultado de 18 testes aprovados corresponde ao registro histórico da revalidação realizada em 08/12/2026. Na revisão documental, foram identificadas 12 declarações de testes nos arquivos `tests/api.test.js` e `tests/regras.test.js` do commit `78879dc`. O relatório original da execução dos 18 testes não foi localizado no repositório. Portanto, a quantidade registrada permanece como informação histórica da equipe, pendente de confirmação por evidência de execução.
+
 ### 4.3. Revalidação de RQ07
 
 A correção do cupom PRIMEIRA10 foi integrada pelo PR #117.
