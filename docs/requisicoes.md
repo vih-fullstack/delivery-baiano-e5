@@ -103,3 +103,37 @@ gerarmos novamente o token da Joana.
 - Testes de segurança: 8 de 8 aprovados.
 - Total: 20 de 20 aprovados.
 - Nenhum erro 500 nos resultados finais.
+## Validacao LGPD - Aula 26 (S3-05)
+
+Consolidacao realizada em 12/12/2026, considerando os registros anteriores e os testes complementares no ambiente local.
+
+| ID | Cenario | Esperado | Obtido | Resultado |
+|---|---|---|---|---|
+| L1 | Cadastro sem consentimento | 400 | 400 | Aprovado |
+| L2 | Consentimento como texto | 400 | 400 | Aprovado |
+| L3 | Cadastro com consentimento valido | 201 | 201, com data e versao | Aprovado |
+| L4 | Acesso ao aviso de privacidade | 200 | 200 | Aprovado |
+| L5 | Exclusao sem token | 401 | 401 | Aprovado |
+| L6 | Exclusao pelo perfil cozinha | 403 | 403 | Aprovado |
+| L7 | Exclusao pelo cliente | 200 | 200, um pedido anonimizado | Aprovado |
+| L8 | Login da conta excluida | 401 | 401 | Aprovado |
+| L9 | Consulta com token antigo | 401 | 401 | Aprovado |
+| L10 | Consulta do pedido anonimizado | 200 | 200, Cliente removido e total preservado | Aprovado |
+| L11 | Novo cadastro com o mesmo e-mail | 201 | 201, novo ID | Aprovado |
+| L12 | Busca por senhas e JWT na auditoria | 0 ocorrencias | 0 ocorrencias | Aprovado |
+
+### Evidencias complementares
+
+- API de testes executada na porta 3001, versao 1.2.0.
+- PostgreSQL local isolado do Supabase.
+- Consentimento registrado com data e versao 2026-12-04.
+- Pedido ficticio 27 criado com total de 5090 centavos.
+- Exclusao do usuario ficticio 58 retornou HTTP 200.
+- O pedido manteve seu ID, status e valor, com o nome substituido por Cliente removido.
+- Novo cadastro com o mesmo e-mail criou o usuario 59.
+- L1, L8 e L9 possuem evidencias anteriores de validacao.
+- L4 e L12 foram conferidos no ambiente da aplicacao principal.
+
+Resultado consolidado: 12 de 12 cenarios aprovados.
+
+Os testes complementares utilizaram contas ficticias, sem alterar o banco Supabase. Nenhuma senha ou token foi incluido nesta documentacao.
