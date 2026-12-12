@@ -53,7 +53,16 @@
           <h3 id="titulo-formulario">Novo produto</h3>
           <p><label for="produto-nome">Nome</label><input id="produto-nome" required minlength="2" maxlength="80"></p>
           <p><label for="produto-descricao">Descrição (opcional)</label><textarea id="produto-descricao" maxlength="500"></textarea></p>
-          <p><label for="produto-preco">Preço em centavos (ex.: 4490 para R$ 44,90)</label><input id="produto-preco" type="number" required min="1" max="1000000" step="1"></p>
+          <p>
+    <label for="produto-imagem">Link da foto (HTTPS)</label>
+    <input id="produto-imagem" type="url"
+      maxlength="2048" placeholder="https://...">
+  </p>
+  <img id="preview-imagem" alt="Foto do prato"
+    referrerpolicy="no-referrer"
+    style="max-width:240px;width:100%;border-radius:12px;"
+    hidden>
+  <p><label for="produto-preco">Preço em centavos (ex.: 4490 para R$ 44,90)</label><input id="produto-preco" type="number" required min="1" max="1000000" step="1"></p>
           <p><label for="produto-estoque">Estoque do dia</label><input id="produto-estoque" type="number" required min="0" max="2147483647" step="1" value="0"></p>
           <p><label><input type="checkbox" id="produto-ativo" checked> Ativo no cardápio</label></p>
           <p class="acoes">

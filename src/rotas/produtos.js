@@ -7,7 +7,7 @@ import * as repositorio from "../repositories/produtoPgRepository.js";
 const rotas = Router();
 const admin = [autenticar, autorizar("admin")];
 const opcoesAdmin = { incluirInativos: true };
-const CAMPOS = ["nome", "descricao", "preco", "estoque", "ativo"];
+const CAMPOS = ["nome", "descricao", "preco", "estoque", "ativo", "imagem_url"];
 
 function lerId(valor) {
     const id = Number(valor);
@@ -58,6 +58,31 @@ function validar(corpo, parcial) {
         if (typeof corpo.ativo !== "boolean") throw new ErroValidacao("ativo deve ser true ou false");
         dados.ativo = corpo.ativo;
     }
+    if (Object.hasOwn(corpo, "imagem_url")) {
+        const valor = corpo.imagem_url;
+
+        if (valor === null || valor === "") {
+            dados.imagem_url = null;
+        } else {
+            if (typeof valor !== "string" || valor.length > 2048) {
+                throw new ErroValidacao("link de imagem invalido");
+            }
+
+            let url;
+            try {
+                url = new URL(valor);
+            } catch {
+                throw new ErroValidacao("link de imagem invalido");
+            }
+
+            if (url.protocol !== "https:" || url.username || url.password) {
+                throw new ErroValidacao("use um link HTTPS de imagem");
+            }
+
+            dados.imagem_url = url.href;
+        }
+    }
+
     if (!Object.keys(dados).length) throw new ErroValidacao("informe pelo menos um campo do produto");
     return dados;
 }

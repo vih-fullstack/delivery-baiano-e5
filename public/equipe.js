@@ -52,6 +52,7 @@ function botao(rotulo, agir) {
 function limparEdicao() {
   editando = null;
   formulario.reset();
+  atualizarPreview();
   id("titulo-formulario").textContent = "Novo produto";
   id("cancelar-edicao").hidden = true;
 }
@@ -138,6 +139,8 @@ function editar(produto) {
   editando = produto.id;
   id("titulo-formulario").textContent = "Editar produto #" + produto.id;
   id("produto-nome").value = produto.nome;
+  id("produto-imagem").value = produto.imagem_url ?? "";
+  atualizarPreview();
   id("produto-descricao").value = produto.descricao ?? "";
   id("produto-preco").value = produto.preco;
   id("produto-estoque").value = produto.estoque;
@@ -203,6 +206,7 @@ formulario.addEventListener("submit", (evento) => {
   executar(async () => {
     const corpo = {
       nome: id("produto-nome").value.trim(),
+      imagem_url: id("produto-imagem").value.trim() || null,
       descricao: id("produto-descricao").value.trim(),
       preco: Number(id("produto-preco").value),
       estoque: Number(id("produto-estoque").value),
@@ -259,4 +263,27 @@ id("exportar-csv").addEventListener("click", () => {
 
     return "Relatório exportado com sucesso.";
   }, [id("exportar-csv")]);
+});
+
+
+function atualizarPreview() {
+  const imagem = id("preview-imagem");
+  const valor = id("produto-imagem").value.trim();
+
+  imagem.hidden = true;
+  imagem.removeAttribute("src");
+
+  try {
+    const url = new URL(valor);
+    if (url.protocol === "https:" && !url.username && !url.password) {
+      imagem.src = url.href;
+      imagem.hidden = false;
+    }
+  } catch {}
+}
+
+id("produto-imagem").addEventListener("input", atualizarPreview);
+
+id("preview-imagem").addEventListener("error", () => {
+  id("preview-imagem").hidden = true;
 });

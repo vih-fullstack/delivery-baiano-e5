@@ -61,3 +61,6 @@ ALTER TABLE public.cupons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pedidos ENABLE ROW LEVEL SECURITY;
 
 COMMIT;
+
+-- Imagem opcional dos produtos
+ALTER TABLE public.produtos ADD COLUMN IF NOT EXISTS imagem_url TEXT;

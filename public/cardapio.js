@@ -28,6 +28,35 @@ async function exibirCardapio() {
       disponibilidade.textContent = produto.estoque > 0 ? "Disponível" : "Esgotado hoje";
       info.replaceChildren(titulo, descricao, preco, disponibilidade);
       if (!info.parentElement) item.append(info);
+      if (produto.imagem_url) {
+        try {
+          const url = new URL(produto.imagem_url);
+
+          if (url.protocol === "https:" && !url.username && !url.password) {
+            const imagem = document.createElement("img");
+            imagem.alt = produto.nome;
+            imagem.loading = "lazy";
+            imagem.referrerPolicy = "no-referrer";
+            imagem.style.width = "100%";
+            imagem.style.height = "200px";
+            imagem.style.objectFit = "cover";
+            imagem.style.borderRadius = "12px";
+
+            const anterior = item.querySelector("img");
+
+            imagem.addEventListener("error", () => {
+              if (anterior) imagem.replaceWith(anterior);
+              else imagem.remove();
+            });
+
+            if (anterior) anterior.replaceWith(imagem);
+            else item.prepend(imagem);
+
+            imagem.src = url.href;
+          }
+        } catch {}
+      }
+
       return item;
     });
     vitrine.replaceChildren(...itens);

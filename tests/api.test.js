@@ -390,6 +390,61 @@ test("CRUD administrativo, cotação e última unidade concorrente", async () =>
     assert.equal(alterado.status, 200);
     assert.equal((await alterado.json()).preco, 3500);
 
+    // Validacao das imagens dos produtos
+    const foto = "https://example.com/prato.jpg";
+
+    const comFoto = await req(caminho, admin, "PATCH", {
+        imagem_url: foto
+    });
+    assert.equal(comFoto.status, 200);
+    assert.equal((await comFoto.json()).imagem_url, foto);
+
+    const fotoPublica = await req(`/produtos/${id}`);
+    assert.equal(fotoPublica.status, 200);
+    assert.equal((await fotoPublica.json()).imagem_url, foto);
+
+    for (const invalida of [
+        "http://example.com/foto.jpg",
+        "javascript:alert(1)",
+        "link-invalido",
+        "https://usuario:senha@example.com/foto.jpg",
+        123
+    ]) {
+        const resposta = await req(caminho, admin, "PATCH", {
+            imagem_url: invalida
+        });
+        assert.equal(resposta.status, 400);
+    }
+
+    const novaFoto = "https://example.com/novo-prato.jpg";
+    const editada = await req(caminho, admin, "PATCH", {
+        imagem_url: novaFoto
+    });
+    assert.equal(editada.status, 200);
+    assert.equal((await editada.json()).imagem_url, novaFoto);
+
+    const semFoto = await req(caminho, admin, "PATCH", {
+        imagem_url: null
+    });
+    assert.equal(semFoto.status, 200);
+    assert.equal((await semFoto.json()).imagem_url, null);
+
+    const cadastroFoto = await req(rota, admin, "POST", {
+        ...produto,
+        nome: produto.nome + " com foto",
+        imagem_url: foto
+    });
+    assert.equal(cadastroFoto.status, 201);
+    const produtoComFoto = await cadastroFoto.json();
+    assert.equal(produtoComFoto.imagem_url, foto);
+
+    assert.equal((await req(
+        `${rota}/${produtoComFoto.id}`,
+        admin,
+        "DELETE"
+    )).status, 204);
+
+
     const pedido = {
         cliente: "Pessoa de Teste", bairro: "Barra", hora: 12,
         itens: [{ id, qtd: 1 }], pagamento: "pix"
