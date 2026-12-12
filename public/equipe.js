@@ -226,3 +226,37 @@ id("recarregar-fila").addEventListener("click", () =>
 id("recarregar-produtos").addEventListener("click", () =>
   executar(async () => { await carregarProdutos(); return "Lista de produtos atualizada."; }, [id("recarregar-produtos")]));
 login.querySelector('button[type="submit"]').disabled = false;
+
+id("exportar-csv").addEventListener("click", () => {
+  if (perfil !== "admin") return;
+
+  executar(async () => {
+    const resposta = await fetch("/relatorios/pedidos.csv", {
+      headers: {
+        Authorization: "Bearer " + token,
+        Accept: "text/csv"
+      },
+      cache: "no-store"
+    });
+
+    if (!resposta.ok) {
+      const erro = new Error("Não foi possível baixar o relatório.");
+      erro.status = resposta.status;
+      throw erro;
+    }
+
+    const arquivo = await resposta.blob();
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "relatorio-pedidos.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    return "Relatório exportado com sucesso.";
+  }, [id("exportar-csv")]);
+});

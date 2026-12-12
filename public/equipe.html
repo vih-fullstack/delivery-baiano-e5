@@ -42,7 +42,13 @@
         <div id="fila"></div>
       </section>
       <section id="administracao" aria-labelledby="titulo-administracao" hidden>
-        <h2 id="titulo-administracao">Produtos</h2>
+        <h2>Relatório de vendas</h2>
+  <p class="acoes">
+    <button type="button" id="exportar-csv">
+      Baixar relatório de pedidos (CSV)
+    </button>
+  </p>
+  <h2 id="titulo-administracao">Produtos</h2>
         <form id="produto-form">
           <h3 id="titulo-formulario">Novo produto</h3>
           <p><label for="produto-nome">Nome</label><input id="produto-nome" required minlength="2" maxlength="80"></p>
