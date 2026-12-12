@@ -1,5 +1,65 @@
 # Validação final — Aula 35
 
+## Resultado da integração final — 12/12/2026
+
+### Testes automatizados
+
+- Ambiente: PostgreSQL local isolado.
+- Total de testes: 21.
+- Aprovados: 21.
+- Falhas: 0.
+- Ignorados: 0.
+
+### Validação funcional
+
+| Funcionalidade | Resultado |
+|---|---|
+| Cadastro e login | Aprovado |
+| Autenticação JWT | Aprovado |
+| Autorização por perfil | Aprovado |
+| Cardápio integrado ao Supabase | Aprovado |
+| Controle de estoque | Aprovado |
+| Indicação de produto esgotado | Aprovado |
+| Concorrência de estoque | Aprovado |
+| Cotação antes da confirmação | Aprovado |
+| Registro de pagamento | Aprovado |
+| Acompanhamento de pedidos | Aprovado |
+| Painel da cozinha | Aprovado |
+| Cancelamento de pedidos | Aprovado |
+| CRUD administrativo | Aprovado |
+| Imagens por URL HTTPS | Aprovado |
+| Exportação CSV | Aprovado |
+
+### Implantação e infraestrutura
+
+| Verificação | Resultado |
+|---|---|
+| Docker e Docker Compose | Aprovado |
+| Nginx | Aprovado |
+| Redirecionamento HTTP para HTTPS | Aprovado |
+| Rota de saúde | HTTP 200 |
+| Pedidos sem autenticação | HTTP 401 |
+| Conexão com Supabase | Aprovado |
+| Persistência do catálogo | Aprovado |
+| Persistência da auditoria | Aprovado |
+| Backup das cinco tabelas | Aprovado |
+| Restauração local de 51 registros | Aprovado |
+| Oito verificações no navegador HTTPS | Aprovado |
+
+### Limitações e pendências
+
+- Recuperação de senha apenas visual.
+- Cancelamento não repõe estoque automaticamente.
+- Certificado autoassinado destinado ao laboratório.
+- Restauração testada em banco local, sem alterar o Supabase operacional.
+- Ensaio cronometrado da apresentação pendente.
+- Publicação da versão final pendente.
+
+Os registros a seguir representam o histórico das etapas de desenvolvimento.
+
+## Histórico das validações anteriores
+
+
 **Estado do registro:** atualizado em 11/12/2026 com os resultados locais da versão v1.1.0. Os testes de implantação Docker e HTTPS permanecem pendentes.
 
 | Rubrica | Cenário | Leitura do código / resultado final |
@@ -91,9 +151,9 @@ Responsável: Victória Gabriela - Integrante 2.
 
 ## Registro historico da branch do Dot
 
-Resultados registrados antes da integracao final. Precisam ser revalidados no codigo integrado.
+Resultados registrados antes da integracao final. Os resultados posteriores da integração estão registrados no início deste documento.
 
-# Validação final — Aula 35
+### Evidências históricas da branch do Dot
 
 **Resultado em 11/12/2026, versão candidata 1.1.0.** Escopo verificado: Node.js 24, PostgreSQL local descartável e Chromium em largura de 360 px, por HTTP local. Não executado: Docker/Nginx/HTTPS, Supabase da equipe, clonagem cronometrada na máquina do professor. Esta página não atesta o ambiente final.
 

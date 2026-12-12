@@ -14,7 +14,7 @@ Projeto de desenvolvimento de uma plataforma de pedidos e entregas online. O obj
 
 Para reproduzir o ambiente avaliado, siga o [runbook de implantação](docs/runbook-implantacao.md). Ele reúne o clone da tag validada, a configuração local, o Docker com Nginx/HTTPS e o teste de fumaça. Veja também [requisitos de implantação](docs/implantacao-requisitos.md) e [registro da validação final](docs/validacao-final.md).
 
-**Atenção:** o `db/schema.sql` atual é um exercício relacional que recria tabelas. Ele ainda não prepara um banco compatível com a API atual. Não execute esse script no Supabase utilizado pela equipe. Veja a [divergência do modelo](docs/modelagem.md).
+**Atenção:** utilize db/schema.sql para bancos novos. Para bancos existentes, realize o backup e utilize db/migrar-supabase.sql. Não apague as tabelas operacionais.
 
 ### Referências do projeto
 
@@ -32,7 +32,7 @@ O ambiente local usado nesses exercícios requer Node.js 26.
 
 ## Situação
 
-O projeto possui cadastro, login, autenticação JWT, acompanhamento de pedidos, rota de saúde, backup e restauração. A integração do catálogo PostgreSQL, controle de estoque, cotação e painel da equipe está em validação.
+O projeto possui cadastro, login, autenticação JWT, acompanhamento de pedidos, rota de saúde, backup e restauração. A integração do catálogo PostgreSQL, controle de estoque, cotação e painel da equipe foi implementada e validada.
 
 Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
@@ -221,9 +221,11 @@ transações financeiras automaticamente.
 
 A suíte integrada exige TEST_DATABASE_URL apontando para um PostgreSQL local descartável. Nunca execute esses testes no Supabase compartilhado.
 
-Os resultados anteriores não comprovam o funcionamento da nova integração.
+A integração realizada em 12/12/2026 registrou 21 testes aprovados, zero falhas e zero testes ignorados, em PostgreSQL local isolado.
 
 Para conferir a versão final, execute `npm test` e registre o commit, ambiente e resultado em [validação final](docs/validacao-final.md). A lista abaixo preserva o registro anterior; não representa uma nova execução nesta revisão.
+
+### Registro histórico dos testes anteriores
 
 - 20 testes declarados.
 - 19 testes aprovados.
@@ -233,3 +235,38 @@ Para conferir a versão final, execute `npm test` e registre o commit, ambiente 
 - Cupom PRIMEIRA10 exclusivo para a primeira compra.
 - Autenticação, segurança e privacidade.
 
+## Resultados da integração final
+
+### Funcionalidades disponíveis
+
+- Cadastro e login com JWT.
+- Cardápio integrado ao Supabase.
+- Controle de estoque.
+- Cotação antes da confirmação.
+- Pagamento por Pix ou dinheiro.
+- Acompanhamento de pedidos.
+- Painel da cozinha.
+- Painel administrativo.
+- Fotos dos produtos por URL HTTPS.
+- Exportação de relatórios CSV.
+- Rota de saúde.
+- Backup das cinco tabelas.
+- Auditoria persistente.
+- Docker, Nginx e HTTPS.
+
+### Testes realizados em 12/12/2026
+
+- 21 testes automatizados aprovados.
+- Zero falhas na execução registrada.
+- Oito verificações pelo navegador HTTPS aprovadas.
+- Restauração de 51 registros fictícios com rollback.
+- Persistência do catálogo e da auditoria.
+
+### Limitações conhecidas
+
+- Recuperação de senha apenas visual.
+- Imagens personalizadas por URLs externas.
+- Certificado autoassinado para laboratório.
+- Ensaio cronometrado da apresentação pendente.
+
+Consulte docs/validacao-final.md para mais informações.
