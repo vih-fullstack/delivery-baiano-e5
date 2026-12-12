@@ -1,6 +1,6 @@
 # API — Delivery Dona Ju
 
-Referência da versão candidata 1.1.0. Para resultados observados e limitações do ambiente, veja [validação final](validacao-final.md). Para subir o ambiente, consulte o [runbook](runbook-implantacao.md).
+Referência da versão de integração final. Para resultados observados e limitações do ambiente, veja [validação final](validacao-final.md). Para subir o ambiente, consulte o [runbook](runbook-implantacao.md).
 
 - Com Docker e Nginx: `https://localhost:8443`.
 - Em desenvolvimento com `npm run api`: `http://localhost:3000`, com `.env` e banco compatíveis. Não use Go Live.
@@ -8,7 +8,7 @@ Referência da versão candidata 1.1.0. Para resultados observados e limitaçõe
 
 | Método e caminho | Acesso | Resposta de sucesso / comportamento |
 |---|---|---|
-| `GET /saude` | Público | 200, `{"status":"ok","versao":"1.1.0"}` nesta candidata; verifica o processo, não o banco. |
+| `GET /saude` | Público | 200 quando a API e o banco estão disponíveis; 503 se o banco estiver indisponível. Retorna status, versao, banco e horario. |
 | `GET /produtos` | Público | 200, pratos ativos do PostgreSQL, inclusive os ativos com estoque zero; preço em centavos. |
 | `GET /produtos/:id` | Público | 200 para produto ativo; 404 se inexistente ou inativo. |
 | `GET /admin/produtos` | Admin | 200, lista completa, incluindo inativos. |
@@ -46,7 +46,7 @@ Exemplo fictício de pedido, sem cupom:
 }
 ```
 
-- **Produto (admin):** `nome`, `preco` inteiro de 1 a 1.000.000 centavos, `estoque` inteiro não negativo, `descricao` opcional e `ativo` booleano opcional. Na edição, envie apenas os campos a alterar. O corpo das respostas inclui `id`, `nome`, `descricao`, `preco`, `estoque` e `ativo`.
+- **Produto (admin):** `nome`, `preco` inteiro de 1 a 1.000.000 centavos, `estoque` inteiro não negativo, `descricao` opcional e `ativo` booleano opcional. Na edição, envie apenas os campos a alterar. Aceita também `imagem_url` opcional, com URL HTTPS de até 2048 caracteres, sem credenciais. O valor nulo remove a imagem personalizada. O corpo das respostas inclui `id`, `nome`, `descricao`, `preco`, `estoque`, `ativo` e `imagem_url`.
 - **Cotação:** usa o mesmo corpo do pedido e devolve `subtotal`, `taxa`, `desconto` e `total` em centavos. Na confirmação, mande `totalEsperado` para recusar o pedido se o total tiver mudado desde a cotação.
 - **Status:** `{"status":"em preparo"}`. Valores aceitos: recebido, em preparo, saiu para entrega, entregue e cancelado.
 - **Erros:** `{ "erro": "mensagem" }`. 400 para validação; 401 para autenticação ausente ou inválida; 403 para perfil não autorizado ou pedido de outro cliente; 404 para recurso ou rota inexistente; 500 para falha interna.

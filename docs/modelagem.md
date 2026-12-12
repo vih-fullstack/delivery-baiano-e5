@@ -5,7 +5,7 @@ O schema para banco novo é [db/schema.sql](../db/schema.sql). Rode [db/seed.sql
 | Entidade | Campos e comportamento |
 |---|---|
 | `usuarios` | Identidade, e-mail único, nome, telefone opcional, hash, perfil, aceite em JSONB e datas. Os identificadores e o hash podem ser removidos na anonimização. |
-| `produtos` | ID, nome único, descrição, preço em centavos, estoque não negativo e flag ativo. Excluir na API desativa, sem remover a linha. |
+| `produtos` | ID, nome único, descrição, preço em centavos, estoque não negativo, flag ativo e campo opcional imagem_url do tipo TEXT. Excluir na API desativa, sem remover a linha. |
 | `pedidos` | Vincula a conta por `usuario_id`, com bairro, hora, status, Pix/dinheiro e total em centavos. |
 | `pedidos.itens` | Vetor JSONB com ID, nome, quantidade e preço unitário registrado na compra. A edição do catálogo não altera esse histórico. |
 | `bairros` e `cupons` | Dados de referência. A taxa e o cupom ainda são calculados pelas regras em `src/regras.js`. |
