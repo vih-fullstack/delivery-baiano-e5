@@ -23,7 +23,7 @@ As permissões seguirão `docs/matriz-permissoes.md`. Requisições sem autentic
 
 ## 3. Senhas
 
-As senhas deverão possuir no mínimo oito caracteres e ser armazenadas exclusivamente como hashes seguros, utilizando algoritmos apropriados, como Argon2id ou bcrypt. Senhas em texto puro não poderão ser armazenadas, exibidas em logs ou compartilhadas.
+As senhas deverão possuir no mínimo oito caracteres e serão armazenadas exclusivamente como hashes, utilizando a biblioteca `bcryptjs`. O sistema deverá comparar a senha informada no login com o hash armazenado. Senhas em texto puro não poderão ser armazenadas, exibidas em logs ou compartilhadas.
 
 ## 4. Segredos e configuração
 

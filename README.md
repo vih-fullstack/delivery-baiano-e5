@@ -32,7 +32,7 @@ O ambiente local usado nesses exercícios requer Node.js 26.
 
 ## Situação
 
-Sprints 1 a 4 com regras de negócio, autenticação, persistência de usuários e pedidos e configuração Docker com HTTPS. Cadastro, login e Pix/dinheiro estão integrados ao formulário no código após o PR #128. A confirmação ponta a ponta na versão final continua pendente. O catálogo da API ainda vem do CSV; faltam CRUD administrativo, baixa persistente de estoque, prévia de valores do pedido, alinhamento do SQL e `/saude`.
+Sprints 1 a 4 com regras de negócio, autenticação, persistência de usuários e pedidos e configuração Docker com HTTPS. Cadastro, login e Pix/dinheiro estão integrados ao formulário no código após o PR #128. A confirmação ponta a ponta na versão final continua pendente. O catálogo da API ainda vem do CSV; faltam CRUD administrativo, baixa persistente de estoque, prévia de valores do pedido, alinhamento do SQL.
 
 Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
@@ -120,8 +120,8 @@ Na máquina, precisa do PostgreSQL 16 ou mais novo e do pgAdmin 4.
 Para recomeçar do zero, rode o `schema.sql` e o `seed.sql` de novo.
 Pelo psql (SQL Shell, no Windows), as barras do caminho são `/`:
 \c delivery
-\i 'D:/projetos/delivery-baiano-eN/db/schema.sql'
-\i 'D:/projetos/delivery-baiano-eN/db/seed.sql'
+\i 'D:/projetos/delivery-baiano-e5/db/schema.sql'
+\i 'D:/projetos/delivery-baiano-e5/db/seed.sql'
 
 
 ## Configuração (.env)
@@ -232,7 +232,7 @@ transações financeiras automaticamente.
 
 Para conferir a versão final, execute `npm test` e registre o commit, ambiente e resultado em [validação final](docs/validacao-final.md). A lista abaixo preserva o registro anterior; não representa uma nova execução nesta revisão.
 
-- 19 testes executados.
+- 20 testes declarados.
 - 19 testes aprovados.
 - Nenhuma falha.
 - Validação de Pix e Dinheiro.
