@@ -158,3 +158,25 @@ Ambos os defeitos foram corrigidos por Pull Requests integrados à `main`. A rev
 - PR #116 — Correção do middleware de autenticação.
 - Issue #118 — S4-01: validação de requisitos e encerramento das correções.
 - PR #115 — Registro dos resultados iniciais da validação.
+
+## Atualização da integração final — 12/12/2026
+
+Os resultados anteriores permanecem como histórico das sprints.
+
+Na integração final, foram executados 21 testes automatizados em PostgreSQL local isolado, todos aprovados.
+
+Foram validados:
+
+- Autenticação e autorização por perfil.
+- CRUD administrativo de produtos.
+- Controle de concorrência de estoque.
+- Cotação de pedidos.
+- Cadastro e validação de imagens.
+- Docker, Nginx e HTTPS.
+- Backup e restauração de teste.
+- Persistência dos registros de auditoria.
+- Exportação de relatórios CSV.
+
+Os resultados detalhados devem ser consultados em docs/validacao-final.md.
+
+O ensaio cronometrado da apresentação permanece pendente.

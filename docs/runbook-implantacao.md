@@ -43,9 +43,9 @@ curl -ksi https://localhost:8443/saude
 | Checagem | Esperado para a entrega |
 |---|---|
 | HTTP | 301 para HTTPS em localhost:8443. |
-| Produtos | HTTP 200 e catalogo consultado no PostgreSQL. Validacao pendente apos integracao. |
+| Produtos | HTTP 200 e catalogo consultado no PostgreSQL. Validado pelo HTTPS em 12/12/2026. |
 | Pedidos sem token | 401. |
-| Saúde | 200 e versão correspondente à entrega; rota validada localmente na versão v1.1.0; teste HTTPS pelo Docker ainda pendente. |
+| Saúde | 200 e versão correspondente à entrega; rota validada localmente na versão v1.1.0; teste HTTPS pelo Docker aprovado. |
 | Navegador e banco | Criar conta de teste com aceite, fazer login e finalizar um pedido na faixa de horário aceita; conferir o ID e o pagamento no banco de teste. |
 | Mobile | Abrir o cardápio e o formulário no modo dispositivo e verificar leitura, navegação e botões. |
 
@@ -68,17 +68,28 @@ O arquivo será salvo na pasta backups/, protegida pelo .gitignore e .dockerigno
 
 ## 6. Teste de restauração
 
-Executar npm run restaurar -- seguido do caminho do arquivo gerado.
+Configurar DATABASE_URL para um PostgreSQL local descartável e DATABASE_SSL=disable. Executar npm run restaurar -- seguido do caminho do backup de teste.
 
 A restauração utiliza um schema separado e uma transação desfeita ao final, preservando os dados originais.
 
 ## 7. Conferência da versão
 
-Executar npm test e consultar GET /saude.
+Configurar TEST_DATABASE_URL para um PostgreSQL local descartável, com schema e seed aplicados. Definir JWT_SEGREDO exclusivo de teste e executar npm test. Nunca executar a suíte no Supabase operacional.
 
 O registro histórico da equipe informa 20 testes aprovados e nenhuma falha na versão 1.1.0. Esse resultado deve ser apresentado como histórico, não como uma nova execução realizada durante esta revisão.
 
 ## 8. Evidências e pendências
 
 Registrar os resultados em docs/validacao-final.md.
-A implantação com Docker, Nginx e HTTPS ainda precisa ser validada.
+Docker, Nginx e HTTPS foram validados em 12/12/2026. O ensaio cronometrado na máquina do professor permanece pendente.
+
+## 9. Resultados da integração final
+
+- 21 testes automatizados aprovados e zero falhas.
+- Backup das cinco tabelas do PostgreSQL.
+- Restauração de 51 registros fictícios em banco local, com rollback.
+- Persistência do catálogo após recriação dos containers.
+- Persistência da auditoria pelo volume ./data:/app/data.
+- Oito verificações no navegador HTTPS aprovadas.
+- Certificado autoassinado destinado ao laboratório.
+- Permissões de produção ainda precisam ser reforçadas.
