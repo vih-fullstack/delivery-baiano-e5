@@ -46,3 +46,45 @@ Rodar pelo [runbook](runbook-implantacao.md). No banco de teste e no horário do
 - Docker, Nginx e HTTPS: não testados.
 - Ensaio da apresentação: pendente.
 
+
+## Validação complementar - 11/12/2026
+
+Responsável: Victória Gabriela - Integrante 2.
+
+### Testes manuais
+
+- GET /produtos: HTTP 200.
+- GET /pedidos sem autenticação: HTTP 401.
+- GET /saude: HTTP 200, versão 1.1.0 e banco conectado.
+- Navegação pelo cardápio: funcionando.
+- Acesso à página de pedidos: funcionando.
+- Página exclusiva de acompanhamento: funcionando.
+- Histórico de pedidos: funcionando.
+- Exibição de produtos, quantidades e valores: funcionando.
+- Exibição das etapas da entrega: funcionando.
+
+### Melhoria adicional
+
+- Criada a página acompanhar.html.
+- Adicionado histórico detalhado de pedidos.
+- Implementada atualização automática a cada 15 segundos.
+- Integrado o acompanhamento ao menu principal.
+- Commit da funcionalidade: 893fde9.
+- Commit de integração na main: d875c9a.
+
+### Testes automatizados
+
+- Total: 20.
+- Aprovados: 20.
+- Falhas: 0.
+- Duração: 5,51 segundos.
+- Executados na branch fix/acompanhar-pedido antes do merge.
+
+### Pendências
+
+- Validação completa de Docker, Nginx e HTTPS.
+- Demonstração do perfil cozinha e administrador.
+- Confirmação da persistência após reinício.
+- Testes restantes da interface de acompanhamento.
+- Ensaio coletivo da apresentação.
+
