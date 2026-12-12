@@ -11,7 +11,7 @@ Objetivo: clonar a versão revisada, subir Docker + Nginx/HTTPS, verificar o ess
 ```bash
 git clone https://github.com/vih-fullstack/delivery-baiano-e5.git
 cd delivery-baiano-e5
-git checkout v1.1.0
+git checkout v1.2.0
 git rev-parse --short HEAD
 cp .env.example .env
 ```

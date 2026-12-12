@@ -181,3 +181,19 @@ O horário do navegador foi fixado dentro da janela de pedidos para o ensaio. Fo
 | A preencher | — | Supabase de teste | Pedido pela página, status e persistência após reiniciar | Mesmo ID/status no banco | Não executado | Pendente |
 
 Não inclua tokens, credenciais ou dados pessoais nos prints.
+
+## Validação definitiva da candidata v1.2.0
+
+Data: 12/12/2026.
+
+- Primeira execução: 21 aprovados, 0 falhas.
+- Segunda execução: 21 aprovados, 0 falhas.
+- Preparação automática do estoque no teste PRIMEIRA10.
+- Docker reconstruído com sucesso.
+- Nginx e HTTPS funcionando.
+- GET /saude: HTTP 200, versão 1.2.0, banco ok.
+- Redirecionamento HTTP para HTTPS: HTTP 301.
+- GET /pedidos sem autenticação: HTTP 401.
+- Testes automatizados realizados em PostgreSQL local descartável.
+- Certificado autoassinado destinado ao laboratório.
+- Revisão do Pull Request, publicação da tag e ensaio final pendentes.

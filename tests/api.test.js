@@ -187,6 +187,11 @@ test("JWT de conta excluída não acessa rotas protegidas", async () => {
 });
 
 test("PRIMEIRA10 aplica desconto somente na primeira compra", async () => {
+
+    await pool.query(
+        "UPDATE produtos SET estoque_dia = 30 WHERE id = 1"
+    );
+
     const email = `teste-cupom-${Date.now()}@exemplo.com`;
     const senha = "SenhaTeste123!";
 
