@@ -90,10 +90,15 @@
           <input id="cupom" name="cupom" maxlength="20" placeholder="PRIMEIRA10"></p>
         <button id="enviar" type="submit" disabled>Enviar pedido</button>
         <p id="msg-pedido" class="mensagem" role="status" aria-live="polite"></p>
-        <button id="sair" type="button">Sair da conta</button>
+        <button id="acompanhar" type="button">Acompanhar meus pedidos</button><br><br><button id="sair" type="button">Sair da conta</button>
       </form>
     </section>
-  </main>
+  
+<section id="meus-pedidos" hidden>
+  <h2>Meus pedidos</h2>
+  <div id="lista-pedidos" aria-live="polite"></div>
+</section>
+</main>
   <footer><p>Delivery Dona Ju • Comida baiana feita no dia.</p></footer>
   <script>
     "use strict";
@@ -179,6 +184,7 @@
       const usuario = await api("/auth/eu", { acesso: resposta.token });
       if (usuario.perfil !== "cliente") throw new Error("Entre com uma conta de cliente para fazer um pedido.");
       token = resposta.token;
+      sessionStorage.setItem("donaJuToken", token);
       cliente = usuario.nome;
       id("cliente").textContent = "Você entrou como " + cliente + ".";
       login.reset();
@@ -189,6 +195,7 @@
       avisar("msg-login");
       id("bairro").focus();
       await carregarCardapio();
+if (location.hash === "#meus-pedidos") location.href = "acompanhar.html";
     });
 
     async function carregarCardapio() {
@@ -231,6 +238,9 @@
     }
 
     function voltarAoLogin(texto, erro = false) {
+      sessionStorage.removeItem("donaJuToken");
+id("meus-pedidos").hidden = true;
+id("lista-pedidos").replaceChildren();
       token = "";
       cliente = "";
       pedido.reset();
@@ -292,6 +302,49 @@ pagamento: pedido.elements.pagamento.value,
 
     id("recarregar").addEventListener("click", carregarCardapio);
     id("sair").addEventListener("click", () => voltarAoLogin("Você saiu da conta."));
-  </script>
+  
+async function acompanharPedidos() {
+  if (!token) return;
+
+  const acesso = token;
+  const area = id("meus-pedidos");
+  const lista = id("lista-pedidos");
+
+  area.hidden = false;
+  lista.textContent = "Carregando pedidos...";
+
+  try {
+    const pedidos = await api("/pedidos/meus", { acesso });
+    if (token !== acesso) return;
+    lista.replaceChildren();
+
+    if (!Array.isArray(pedidos)) {
+      throw new Error("Resposta inesperada da API.");
+    }
+
+    if (!pedidos.length) {
+      lista.textContent = "Você ainda não possui pedidos.";
+    }
+
+    for (const p of pedidos) {
+      const item = document.createElement("fieldset");
+      item.textContent =
+        "Pedido #" + p.id +
+        " | Status: " + (p.status ?? "Não informado") +
+        " | Total: " + (p.total == null ? "Não informado" : dinheiro.format(p.total / 100));
+      lista.appendChild(item);
+    }
+    area.scrollIntoView();
+  } catch (erro) {
+    if (token !== acesso) return;
+    lista.textContent = erro.message;
+    if (erro.status === 401) {
+      voltarAoLogin("Entre novamente.", true);
+    }
+  }
+}
+
+id("acompanhar").addEventListener("click", () => location.href = "acompanhar.html");
+</script>
 </body>
 </html>
