@@ -1,3 +1,55 @@
+# CHANGELOG
+
+## [1.2.0] - Candidata a entrega final
+
+### Adicionado
+
+- Cardapio integrado ao PostgreSQL e Supabase.
+- Controle de estoque dos produtos.
+- Cotacao antes da confirmacao do pedido.
+- Painel administrativo de produtos.
+- Painel da cozinha.
+- Acompanhamento de pedidos em pagina exclusiva.
+- Cadastro de imagens por URL HTTPS.
+- Exportacao de relatorios CSV pelo painel administrativo.
+- Opcao visual de recuperacao de senha.
+
+### Melhorado
+
+- Migracao do banco sem exclusao dos registros existentes.
+- Controle de concorrencia do estoque.
+- Backup das cinco tabelas do PostgreSQL.
+- Restauracao de teste em ambiente isolado.
+- Persistencia da auditoria no Docker.
+- Documentacao tecnica e de seguranca.
+
+### Validado
+
+- 21 testes automatizados aprovados.
+- Docker, Nginx e HTTPS.
+- Oito verificacoes pelo navegador HTTPS.
+- Persistencia do catalogo e da auditoria.
+- Restauracao de 51 registros ficticios.
+
+### Limitacoes
+
+- Recuperacao de senha apenas visual.
+- Certificado autoassinado para laboratorio.
+- Ensaio final da apresentacao pendente.
+
+
+Registro das principais alterações do projeto Delivery dona Ju.
+
+## Histórico das alterações anteriores à integração final
+
+- Cadastro, login com aceite de privacidade e envio do pedido pelo site; registro da forma de pagamento Pix ou dinheiro (PR #128).
+- Documentação da API, modelagem, frameworks, implantação e checklist de validação da Aula 35.
+- README aponta o roteiro da apresentação e separa o histórico das pendências da versão final.
+- Candidata 1.1.0: `/saude` com versão, catálogo no PostgreSQL, prévia do total, baixa de estoque na transação e painel para cozinha e administração.
+- Schema e seed para banco novo, migração aditiva para cópia do banco operacional e suíte de integração com banco local descartável.
+
+Registro histórico anterior à preparação da versão 1.2.0.
+
 ## v1.1.0 - 11/12/2026
 
 ### Adicionado
@@ -12,18 +64,6 @@
 ### Validação
 - 20 testes automatizados aprovados, sem falhas.
 - Backup e restauração de 27 usuários e 17 pedidos conferidos com sucesso.
-
-# CHANGELOG
-
-Registro das principais alterações do projeto Delivery dona Ju.
-
-## [Não publicado]
-
-- Cadastro, login com aceite de privacidade e envio do pedido pelo site; registro da forma de pagamento Pix ou dinheiro (PR #128).
-- Documentação da API, modelagem, frameworks, implantação e checklist de validação da Aula 35.
-- README aponta o roteiro da apresentação e separa o histórico das pendências da versão final.
-
-A tag final deve ser definida após revisão e validação do código que será apresentado. Não foi criada nesta etapa.
 
 ## [1.0.0] - 2026-12-10
 

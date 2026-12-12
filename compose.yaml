@@ -4,6 +4,8 @@ services:
     env_file: .env
     environment:
       TZ: America/Bahia
+    volumes:
+      - ./data:/app/data
     restart: unless-stopped
 
   nginx:

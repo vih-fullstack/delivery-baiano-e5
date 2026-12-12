@@ -48,3 +48,16 @@ Em caso de incidente, a equipe deverá registrar o ocorrido, identificar os sist
 O responsável técnico e o revisor designado pela equipe deverão verificar esta política ao final de cada sprint e sempre que houver alterações nas permissões, nas rotas ou no tratamento de dados.
 
 As alterações deverão passar por pull request e revisão de outra pessoa da equipe antes do merge.
+
+## 9. Controles verificados na integração final
+
+- Autenticação JWT e autorização por perfil.
+- Proteção das senhas com bcryptjs.
+- Validação de URLs HTTPS para imagens de produtos.
+- HTTPS local com certificado autoassinado.
+- Backup das cinco tabelas do PostgreSQL.
+- Restauração de teste em ambiente isolado.
+- Persistência dos registros de auditoria no Docker.
+- Auditoria das requisições administrativas de produtos.
+
+O registro detalhado dos valores anteriores e novos dos preços, a retenção automática dos logs e o reforço das permissões de produção permanecem como melhorias futuras.

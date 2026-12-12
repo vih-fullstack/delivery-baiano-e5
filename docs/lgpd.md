@@ -69,8 +69,20 @@ O sistema registra informações de auditoria em `data/auditoria.log`, por meio 
 | `status` | Registrar o resultado da requisição |
 | `ip` | Registrar o endereço IP |
 
-A auditoria é aplicada às rotas iniciadas por `/auth`, `/pedidos` e `/relatorios`.
+A auditoria é aplicada às rotas iniciadas por `/auth`, `/pedidos`, `/relatorios` e `/admin/produtos`.
 
 O middleware não registra diretamente senhas, tokens ou o corpo completo das requisições. O acesso aos arquivos de auditoria deve ser restrito às pessoas autorizadas.
 
 **Observação:** o código verificado não comprova uma rotina automática de exclusão dos registros após seis meses. O prazo de retenção deverá ser definido e documentado pela equipe.
+
+## 8. Backup e persistência
+
+Os backups abrangem as cinco tabelas do PostgreSQL e podem conter dados pessoais. Devem permanecer em armazenamento protegido, fora do GitHub e das imagens Docker.
+
+A restauração de teste utiliza exclusivamente um banco local descartável.
+
+O Docker Compose mantém os registros de auditoria no diretório data. A persistência foi validada após a recriação dos containers.
+
+## 9. Recuperação de senha
+
+A interface apresenta a opção Esqueci minha senha com aviso de desenvolvimento futuro. Não há envio de e-mails nem recuperação efetiva de credenciais nesta versão.

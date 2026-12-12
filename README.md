@@ -14,7 +14,7 @@ Projeto de desenvolvimento de uma plataforma de pedidos e entregas online. O obj
 
 Para reproduzir o ambiente avaliado, siga o [runbook de implantação](docs/runbook-implantacao.md). Ele reúne o clone da tag validada, a configuração local, o Docker com Nginx/HTTPS e o teste de fumaça. Veja também [requisitos de implantação](docs/implantacao-requisitos.md) e [registro da validação final](docs/validacao-final.md).
 
-**Atenção:** o `db/schema.sql` atual é um exercício relacional que recria tabelas. Ele ainda não prepara um banco compatível com a API atual. Não execute esse script no Supabase utilizado pela equipe. Veja a [divergência do modelo](docs/modelagem.md).
+**Atenção:** utilize db/schema.sql para bancos novos. Para bancos existentes, realize o backup e utilize db/migrar-supabase.sql. Não apague as tabelas operacionais.
 
 ### Referências do projeto
 
@@ -32,7 +32,7 @@ O ambiente local usado nesses exercícios requer Node.js 26.
 
 ## Situação
 
-Sprints 1 a 4 com regras de negócio, autenticação, persistência de usuários e pedidos e configuração Docker com HTTPS. Cadastro, login e Pix/dinheiro estão integrados ao formulário no código após o PR #128. A confirmação ponta a ponta na versão final continua pendente. O catálogo da API ainda vem do CSV; faltam CRUD administrativo, baixa persistente de estoque, prévia de valores do pedido, alinhamento do SQL.
+O projeto possui cadastro, login, autenticação JWT, acompanhamento de pedidos, rota de saúde, backup e restauração. A integração do catálogo PostgreSQL, controle de estoque, cotação e painel da equipe foi implementada e validada.
 
 Scrum Master da Sprint 1: Victória Gabriela Nunes Dos Santos.
 
@@ -105,24 +105,13 @@ node src/listar-pedidos.js
 | 4 | Fechei o terminal, abri outro e rodei node src/listar-pedidos.js | 2 pedido(s) no arquivo, #1 e #2 | Sim |
 | 5 | Busquei o pedido 99 | O pedido 99 não existe | Sim |
 
-## Banco de dados - PostgreSQL (exercício da Aula 17)
+## Banco de dados - PostgreSQL
 
-**Somente para um banco descartável de exercícios.** O schema recria tabelas e não corresponde aos repositories da API atual. Não execute no banco da equipe.
+Os exercícios originais estão em db/historico/.
 
-Para testar sem instalar nada: db-fiddle.com, Database PostgreSQL 17.
-Cole o `db/schema.sql` e, embaixo, o `db/seed.sql` no painel Schema SQL,
-as consultas do `db/consultas.sql` no Query SQL, e clique em Run.
-Na máquina, precisa do PostgreSQL 16 ou mais novo e do pgAdmin 4.
-1. No pgAdmin: Databases > Create > Database, nome `delivery`.
-2. Botão direito no `delivery` > Query Tool > Open File > `db/schema.sql` > F5.
-3. Open File > `db/seed.sql` > F5.
-4. Para conferir: `db/consultas.sql`, uma consulta por vez.
-Para recomeçar do zero, rode o `schema.sql` e o `seed.sql` de novo.
-Pelo psql (SQL Shell, no Windows), as barras do caminho são `/`:
-\c delivery
-\i 'D:/projetos/delivery-baiano-e5/db/schema.sql'
-\i 'D:/projetos/delivery-baiano-e5/db/seed.sql'
+Para um banco novo e descartável, utilize o schema e o seed atuais. Para um banco existente, faça backup e valide a migração antes de executar alterações.
 
+Consulte docs/runbook-implantacao.md.
 
 ## Configuração (.env)
 
@@ -230,7 +219,13 @@ transações financeiras automaticamente.
 
 ## Testes automatizados
 
+A suíte integrada exige TEST_DATABASE_URL apontando para um PostgreSQL local descartável. Nunca execute esses testes no Supabase compartilhado.
+
+A integração realizada em 12/12/2026 registrou 21 testes aprovados, zero falhas e zero testes ignorados, em PostgreSQL local isolado.
+
 Para conferir a versão final, execute `npm test` e registre o commit, ambiente e resultado em [validação final](docs/validacao-final.md). A lista abaixo preserva o registro anterior; não representa uma nova execução nesta revisão.
+
+### Registro histórico dos testes anteriores
 
 - 20 testes declarados.
 - 19 testes aprovados.
@@ -240,3 +235,38 @@ Para conferir a versão final, execute `npm test` e registre o commit, ambiente 
 - Cupom PRIMEIRA10 exclusivo para a primeira compra.
 - Autenticação, segurança e privacidade.
 
+## Resultados da integração final
+
+### Funcionalidades disponíveis
+
+- Cadastro e login com JWT.
+- Cardápio integrado ao Supabase.
+- Controle de estoque.
+- Cotação antes da confirmação.
+- Pagamento por Pix ou dinheiro.
+- Acompanhamento de pedidos.
+- Painel da cozinha.
+- Painel administrativo.
+- Fotos dos produtos por URL HTTPS.
+- Exportação de relatórios CSV.
+- Rota de saúde.
+- Backup das cinco tabelas.
+- Auditoria persistente.
+- Docker, Nginx e HTTPS.
+
+### Testes realizados em 12/12/2026
+
+- 21 testes automatizados aprovados.
+- Zero falhas na execução registrada.
+- Oito verificações pelo navegador HTTPS aprovadas.
+- Restauração de 51 registros fictícios com rollback.
+- Persistência do catálogo e da auditoria.
+
+### Limitações conhecidas
+
+- Recuperação de senha apenas visual.
+- Imagens personalizadas por URLs externas.
+- Certificado autoassinado para laboratório.
+- Ensaio cronometrado da apresentação pendente.
+
+Consulte docs/validacao-final.md para mais informações.

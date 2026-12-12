@@ -11,10 +11,18 @@ if (!process.env.DATABASE_URL) {
   throw new Error("falta o DATABASE_URL no .env");
 }
 
-// Pool gerencia as conexões com o banco
+const sslLocalDesativado = process.env.DATABASE_SSL === "disable";
+if (sslLocalDesativado) {
+  const { hostname } = new URL(process.env.DATABASE_URL);
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(hostname)) {
+    throw new Error("DATABASE_SSL=disable só pode ser usado com PostgreSQL local");
+  }
+}
+
+// Supabase mantém TLS por padrão.
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: sslLocalDesativado ? false : { rejectUnauthorized: false },
   connectionTimeoutMillis: 10000,
 });
 
