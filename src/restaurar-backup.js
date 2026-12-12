@@ -1,48 +1,111 @@
-// src/restaurar-backup.js - o teste de restauração (Aula 33)
-// Rodar: npm run restaurar -- backups/backup-2026-12-11-09h30.json
-// Restaura o arquivo numa CÓPIA das tabelas, confere e desfaz tudo no fim:
-// as tabelas de verdade não mudam
 import { readFile } from "node:fs/promises";
 import pool from "./db.js";
 
-const arquivo = process.argv[2];
-if (!arquivo) {
-  console.log("diga qual arquivo: npm run restaurar -- backups/backup-....json");
-  process.exit(1);
-}
+const TABELAS = [
+  "usuarios",
+  "produtos",
+  "bairros",
+  "cupons",
+  "pedidos"
+];
 
-const copia = JSON.parse(await readFile(arquivo, "utf8"));
-const conexao = await pool.connect(); // uma conexão só, para a transação
+let conexao;
 
 try {
-  await conexao.query("BEGIN"); // daqui até o ROLLBACK, nada é para valer
-  await conexao.query("CREATE SCHEMA restauro"); // uma pasta separada no banco
-  for (const [tabela, linhas] of Object.entries(copia.tabelas)) {
-    // a cópia vazia, com as mesmas colunas e regras da tabela de verdade
-    await conexao.query(`CREATE TABLE restauro.${tabela} (LIKE public.${tabela} INCLUDING ALL)`);
+  const arquivo = process.argv[2];
+
+  if (!arquivo) {
+    throw new Error("Informe o arquivo de backup");
+  }
+
+  const destino = new URL(process.env.DATABASE_URL);
+
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(destino.hostname)) {
+    throw new Error("Restauracao de teste permitida apenas em banco local");
+  }
+
+  const copia = JSON.parse(await readFile(arquivo, "utf8"));
+
+  if (!copia.tabelas ||
+      Object.keys(copia.tabelas).length !== TABELAS.length ||
+      !TABELAS.every(t => Array.isArray(copia.tabelas[t]))) {
+    throw new Error("Backup incompleto ou invalido");
+  }
+
+  conexao = await pool.connect();
+  await conexao.query("BEGIN");
+  await conexao.query("CREATE SCHEMA restauro");
+
+  for (const tabela of TABELAS) {
+    const linhas = copia.tabelas[tabela];
+
+    const metadados = await conexao.query(
+      `SELECT column_name
+       FROM information_schema.columns
+       WHERE table_schema = 'public'
+       AND table_name = $1`,
+      [tabela]
+    );
+
+    const permitidas = new Set(
+      metadados.rows.map(r => r.column_name)
+    );
+
+    await conexao.query(
+      `CREATE TABLE restauro.${tabela}
+       (LIKE public.${tabela} INCLUDING ALL)`
+    );
+
     for (const linha of linhas) {
       const colunas = Object.keys(linha);
-      // listas e objetos (itens, consentimento) voltam a ser texto JSON
-      const valores = colunas.map((c) =>
-        typeof linha[c] === "object" && linha[c] !== null ? JSON.stringify(linha[c]) : linha[c]
+
+      if (!colunas.length || colunas.some(c =>
+        !permitidas.has(c) || !/^[a-z_][a-z0-9_]*$/.test(c)
+      )) {
+        throw new Error("Coluna invalida no backup");
+      }
+
+      const valores = colunas.map(c =>
+        typeof linha[c] === "object" && linha[c] !== null
+          ? JSON.stringify(linha[c])
+          : linha[c]
       );
-      const lugares = colunas.map((c, i) => `$${i + 1}`).join(", ");
-      // OVERRIDING SYSTEM VALUE: grava o id do arquivo, sem gerar um novo
+
+      const lugares = colunas.map((c, i) =>
+        `$${i + 1}`
+      ).join(", ");
+
       await conexao.query(
-        `INSERT INTO restauro.${tabela} (${colunas.join(", ")}) OVERRIDING SYSTEM VALUE VALUES (${lugares})`,
+        `INSERT INTO restauro.${tabela}
+         (${colunas.join(", ")})
+         OVERRIDING SYSTEM VALUE
+         VALUES (${lugares})`,
         valores
       );
     }
-    const { rows } = await conexao.query(`SELECT count(*)::int AS total FROM restauro.${tabela}`);
-    const confere = rows[0].total === linhas.length ? "OK" : "DIFERENTE";
-    console.log(`${tabela}: ${linhas.length} no arquivo, ${rows[0].total} restauradas - ${confere}`);
+
+    const { rows } = await conexao.query(
+      `SELECT count(*)::int AS total FROM restauro.${tabela}`
+    );
+
+    if (rows[0].total !== linhas.length) {
+      throw new Error(`Divergencia na tabela ${tabela}`);
+    }
+
+    console.log(`${tabela}: ${linhas.length} no arquivo, ${rows[0].total} restauradas - OK`);
   }
-  console.log("restauração conferida, feito em", copia.feitoEm);
+
+  console.log("Restauracao das cinco tabelas conferida.");
+
 } catch (erro) {
-  console.log("a restauração falhou:", erro.message);
+  console.log("Restauracao falhou:", erro.message);
   process.exitCode = 1;
+
 } finally {
-  await conexao.query("ROLLBACK"); // desfaz a cópia: nada fica no banco
-  conexao.release();
+  if (conexao) {
+    await conexao.query("ROLLBACK");
+    conexao.release();
+  }
+
   await pool.end();
 }
