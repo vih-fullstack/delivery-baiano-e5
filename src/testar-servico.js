@@ -3,12 +3,13 @@
 import { criarPedido, buscarPedido } from "./services/pedidoService.js";
 
 const joana = { id: 1, perfil: "cliente" };
-const carlos = { id: 2, perfil: "cliente" };
+const carlos = { id: 3, perfil: "cliente" };
 
 const pedido = await criarPedido({
     cliente: "Teste",
     bairro: "Barra",
     hora: 12,
+    pagamento: "pix",
     itens: [{ id: 1, qtd: 3 }],
 }, joana);
 
