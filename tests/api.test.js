@@ -479,3 +479,36 @@ test("CRUD administrativo, cotação e última unidade concorrente", async () =>
     assert.equal((await req(`/produtos/${id}`)).status, 404);
     assert.equal((await (await req(caminho, admin)).json()).ativo, false);
 });
+
+test("Relógio de demonstração: desativado por padrão e protegido", async () => {
+    const anterior = process.env.MODO_DEMONSTRACAO;
+    try {
+        process.env.MODO_DEMONSTRACAO = "false";
+        assert.deepEqual(await (await fetch(url("/demonstracao"))).json(), { habilitado: false, hora: null });
+        const alterar = (hora, token) => fetch(url("/admin/demonstracao"), {
+            method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+            body: JSON.stringify({ hora })
+        });
+        assert.equal((await alterar(12)).status, 404);
+        process.env.MODO_DEMONSTRACAO = "true";
+        assert.equal((await alterar(12)).status, 401);
+        const email = "teste-relogio-" + Date.now() + "@exemplo.com";
+        const senha = "SenhaTeste123!";
+        const cadastro = await fetch(url("/auth/cadastro"), {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome:"Cliente Relogio",email,senha,aceitouPrivacidade:true})});
+        assert.equal(cadastro.status,201);
+        const entrar = async () => (await (await fetch(url("/auth/login"), {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,senha})})).json()).token;
+        const cliente = await entrar();
+        assert.equal((await alterar(12, cliente)).status,403);
+        await pool.query("UPDATE usuarios SET perfil = 'admin' WHERE email = $1",[email]);
+        const admin = await entrar();
+        assert.equal((await alterar(24,admin)).status,400);
+        assert.equal((await alterar(10,admin)).status,200);
+        assert.equal((await (await fetch(url("/demonstracao"))).json()).hora,10);
+        assert.equal((await alterar(12,admin)).status,200);
+        assert.equal((await (await fetch(url("/demonstracao"))).json()).hora,12);
+        assert.equal((await alterar(null,admin)).status,200);
+    } finally {
+        if (anterior === undefined) delete process.env.MODO_DEMONSTRACAO;
+        else process.env.MODO_DEMONSTRACAO = anterior;
+    }
+});

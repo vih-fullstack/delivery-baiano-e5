@@ -1,3 +1,4 @@
+import { horaSimulada } from "../rotas/demonstracao.js";
 
 import { ErroValidacao, ErroNaoAutenticado } from "../erros.js";
 
@@ -68,7 +69,8 @@ export function validarPedido(req, res, next) {
     const corpo = req.body ?? {};
     const cliente = texto(corpo.cliente);
     const bairro = texto(corpo.bairro);
-    const { hora, itens } = corpo;
+    const { itens } = corpo;
+    const hora = horaSimulada() ?? corpo.hora;
     const pagamento = texto(corpo.pagamento).toLowerCase();
 
     const cupom = typeof corpo.cupom === "string"

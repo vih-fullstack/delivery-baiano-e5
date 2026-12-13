@@ -65,6 +65,7 @@ function sair() {
   id("perfil").textContent = "";
   id("painel").hidden = true;
   id("administracao").hidden = true;
+  id("relogio-demo").hidden = true;
   login.hidden = false;
   login.reset();
   limparEdicao();
@@ -195,6 +196,7 @@ login.addEventListener("submit", (evento) => {
     id("perfil").textContent = perfil === "admin" ? "Administração" : "Cozinha";
     id("sair-equipe").focus();
     await Promise.all([carregarFila(), perfil === "admin" ? carregarProdutos() : null]);
+    if (perfil === "admin") await carregarDemo();
     return "Sessão iniciada.";
   }, [login.querySelector('button[type="submit"]')]);
 });
@@ -287,3 +289,18 @@ id("produto-imagem").addEventListener("input", atualizarPreview);
 id("preview-imagem").addEventListener("error", () => {
   id("preview-imagem").hidden = true;
 });
+
+async function carregarDemo() {
+  const dados = await api("/demonstracao");
+  id("relogio-demo").hidden = !dados.habilitado || perfil !== "admin";
+  id("estado-demo").textContent = dados.hora === null ? "Horário real" : "Simulação: " + String(dados.hora).padStart(2,"0") + ":00";
+}
+for (const [controle, obter] of [["aplicar-demo", () => Number(id("hora-demo").value.split(":")[0])], ["real-demo", () => null]]) {
+  id(controle).addEventListener("click", () => executar(async () => {
+    if (perfil !== "admin") return;
+    if (controle === "aplicar-demo" && !id("hora-demo").value) throw new Error("Escolha uma hora.");
+    await api("/admin/demonstracao", "POST", { hora: obter() });
+    await carregarDemo();
+    return "Horário atualizado.";
+  }, [id(controle)]));
+}

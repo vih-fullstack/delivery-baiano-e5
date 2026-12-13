@@ -1,6 +1,6 @@
 import { registrar } from "../repositories/auditoriaArquivoRepository.js";
 
-const AUDITADAS = ["/auth", "/pedidos", "/relatorios", "/admin/produtos"];
+const AUDITADAS = ["/auth", "/pedidos", "/relatorios", "/admin/produtos", "/admin/demonstracao"];
 
 export function auditar(req, res, next) {
   const caminho = req.originalUrl.split("?")[0];

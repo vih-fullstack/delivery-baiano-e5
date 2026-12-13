@@ -6,12 +6,12 @@ Objetivo: clonar a versão revisada, subir Docker + Nginx/HTTPS, verificar o ess
 
 - **Banco novo:** utilizar db/schema.sql e db/seed.sql em um banco vazio de teste. A compatibilidade deve ser validada.
 - **Banco existente:** realizar backup e validar db/migrar-supabase.sql em uma copia descartavel antes de aplicar a migracao. Nao executar scripts historicos no banco da equipe.
-- A versão v1.2.1 é candidata à apresentação. Utilize a tag somente após a validação e publicação; até lá, a v1.2.0 permanece disponível.
+- A versão v1.2.2 é candidata à apresentação. Utilize a tag somente após a validação e publicação; até lá, a v1.2.0 permanece disponível.
 
 ```bash
 git clone https://github.com/vih-fullstack/delivery-baiano-e5.git
 cd delivery-baiano-e5
-git checkout v1.2.1
+git checkout v1.2.2
 git rev-parse --short HEAD
 cp .env.example .env
 ```
@@ -94,3 +94,7 @@ Docker, Nginx e HTTPS foram validados em 12/12/2026. O ensaio cronometrado na m�
 - Oito verificações no navegador HTTPS aprovadas.
 - Certificado autoassinado destinado ao laboratório.
 - Permissões de produção ainda precisam ser reforçadas.
+
+## Relógio opcional de demonstração
+
+Em ambiente de apresentação autorizado, com dados de teste, acrescente `MODO_DEMONSTRACAO=true` ao .env antes de subir o Docker. Na área da equipe, entre como admin, selecione 10:00 ou 12:00 e aplique. Em outra aba, use a conta cliente. A simulação é global ao servidor e não altera o relógio do computador. Ao terminar, volte ao horário real, desative a variável e recrie o container. A API mantém o contrato anterior de hora enviada pelo cliente quando não há simulação.

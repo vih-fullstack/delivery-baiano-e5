@@ -51,7 +51,15 @@
         <div id="fila"></div>
       </section>
       <section id="administracao" aria-labelledby="titulo-administracao" hidden>
-        <h2>Relatório de vendas</h2>
+        <section id="relogio-demo" class="cartao" hidden>
+<h2>Relógio de demonstração</h2>
+<p>Horário simulado para todos os pedidos deste servidor.</p>
+<label for="hora-demo">Hora simulada</label>
+<input id="hora-demo" type="time" value="12:00" step="3600">
+<p id="estado-demo" role="status"></p>
+<div class="acoes"><button type="button" id="aplicar-demo">Aplicar horário</button><button type="button" id="real-demo">Voltar ao horário real</button></div>
+</section>
+<h2>Relatório de vendas</h2>
   <p class="acoes">
     <button type="button" id="exportar-csv">
       Baixar relatório de pedidos (CSV)

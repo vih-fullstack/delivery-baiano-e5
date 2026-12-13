@@ -16,6 +16,9 @@ Esta matriz define quais perfis podem acessar cada rota do sistema Delivery.
 | GET, POST em /admin/produtos e GET, PUT, PATCH, DELETE em /admin/produtos/:id | não | não | não | sim |
 | GET /relatorios/pedidos.csv | não | não | não | sim |
 
+| GET /demonstracao | sim | sim | sim | sim |
+| POST /admin/demonstracao (somente modo habilitado) | não | não | não | sim |
+
 ## Respostas de acesso
 
 - 401 Unauthorized: quando a pessoa não está autenticada.
