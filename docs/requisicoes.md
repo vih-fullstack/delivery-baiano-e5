@@ -56,6 +56,8 @@ curl -i -X PATCH localhost:3000/pedidos/1/status \
 -H "Content-Type: application/json" \
 -d '{"status":"saiu para entrega"}'
 
+```
+
 ## Perfis e ataques (Aula 25)
 
 Equipe 5 - Delivery Baiano
@@ -103,6 +105,7 @@ gerarmos novamente o token da Joana.
 - Testes de segurança: 8 de 8 aprovados.
 - Total: 20 de 20 aprovados.
 - Nenhum erro 500 nos resultados finais.
+
 ## Validacao LGPD - Aula 26 (S3-05)
 
 Consolidacao realizada em 12/12/2026, considerando os registros anteriores e os testes complementares no ambiente local.
