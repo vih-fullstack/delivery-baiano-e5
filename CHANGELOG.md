@@ -1,9 +1,16 @@
 # CHANGELOG
 
+## [1.2.3] - Candidata à apresentação (13/12/2026)
+
+- CSS responsivo exclusivo da administração e cozinha.
+- Histórico com preço unitário, subtotal, entrega, desconto e total.
+- Entrega e desconto históricos reconstituídos quando compatíveis com as regras fixas; dados insuficientes são sinalizados.
+- Relógio de demonstração mantido. Validação integrada da nova versão pendente.
+
 ## [1.2.2] - Candidata à demonstração
 
 - Relógio simulado opcional na área administrativa, desativado por padrão.
-- Testes e validação no Docker pendentes.
+- 22 testes aprovados em banco local; Docker e funcionamento do relógio confirmados pela integrante em 13/12/2026.
 
 ## [1.2.1] - Candidata à apresentação (13/12/2026)
 
