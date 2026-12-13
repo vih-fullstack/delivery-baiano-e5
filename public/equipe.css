@@ -1,0 +1,52 @@
+/* Identidade visual da área da equipe — isolada do cardápio. */
+[hidden] { display: none !important; }
+body { background: #f8f5f2; color: #30272a; min-height: 100vh; display: flex; flex-direction: column; }
+header { background: linear-gradient(115deg, #a60025, #e6002d); padding: 30px 24px; box-shadow: 0 4px 18px #8b00251c; }
+header h1 { font-size: clamp(25px, 4vw, 36px); letter-spacing: -.7px; }
+header nav ul { margin-top: 12px; }
+main { width: 100%; max-width: 1240px; padding: 0 24px; flex: 1; }
+h2 { font-size: 23px; letter-spacing: -.4px; }
+#login-equipe { max-width: 460px; padding: 32px; border: 1px solid #e9dfdc; box-shadow: 0 12px 35px #482b2010; }
+#login-equipe h2 { margin-bottom: 22px; }
+#painel > .acoes { background: #fff; padding: 16px 22px; border-radius: 14px; border: 1px solid #e9dfdc; justify-content: space-between; margin-bottom: 22px; }
+#perfil { color: #a60025; font-size: 19px; }
+#painel > section { background: #fff; border: 1px solid #e9dfdc; padding: 24px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 5px 18px #482b2008; }
+#fila, #produtos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 300px),1fr)); gap: 16px; margin-top: 18px; }
+.cartao { min-width: 0; background: #fffdfa; border: 1px solid #e9dfdc; border-left: 4px solid #e6002d; border-radius: 12px; padding: 18px; overflow-wrap: anywhere; }
+.cartao h3 { color: #8e0020; font-size: 18px; margin-bottom: 10px; }
+.cartao p { margin: 6px 0; }
+.cartao ul { padding-left: 22px; margin: 12px 0; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cartao .acoes { margin-top: 16px; }
+button, form button { background: #b80029; color: white; border: 1px solid transparent; border-radius: 9px; padding: 10px 15px; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer; transition: background .15s; }
+button:hover:not(:disabled), form button:hover:not(:disabled) { background: #920020; transform: none; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+#sair-equipe, #real-demo, #cancelar-edicao, #recarregar-fila, #recarregar-produtos { background: #fff; color: #9d0024; border-color: #e5c6cc; }
+#sair-equipe:hover:not(:disabled), #real-demo:hover:not(:disabled), #cancelar-edicao:hover:not(:disabled), #recarregar-fila:hover:not(:disabled), #recarregar-produtos:hover:not(:disabled) { background: #fff0f3; }
+#exportar-csv { background: #17683f; }
+#exportar-csv:hover:not(:disabled) { background: #104c2d; }
+input, select, textarea { font: inherit; }
+.acoes select, #hora-demo { background: white; border: 1px solid #c9bfc0; border-radius: 8px; padding: 10px; min-height: 44px; max-width: 100%; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #a60025; outline-offset: 3px; }
+#relogio-demo { background: #fff7e7; border-color: #e8c68c; border-left-color: #b16b00; margin: 0 0 28px; }
+#relogio-demo h2 { margin-bottom: 8px; }
+#hora-demo { font-size: 22px; font-weight: 700; margin: 8px 0 8px 8px; }
+#estado-demo { font-weight: 700; color: #714500; }
+#administracao > h2 { margin: 24px 0 14px; }
+#produto-form { max-width: none; margin: 0 0 20px; border: 1px solid #e9dfdc; box-shadow: none; background: #fffdfa; }
+#produto-form h3 { margin-bottom: 18px; }
+#produto-form input[type="number"] { max-width: none; }
+#produto-form input[type="checkbox"] { width: auto; accent-color: #b80029; }
+#produto-form button { width: auto; }
+#mensagem { min-height: 1.6em; margin-bottom: 14px; color: #17683f; font-weight: 600; overflow-wrap: anywhere; }
+#mensagem.erro { color: #a00021; }
+footer { background: #342329; color: #fff; }
+@media (max-width: 650px) {
+  main { padding: 0 12px; }
+  #painel > section, #login-equipe { padding: 18px; }
+  .cartao { padding: 14px; }
+  .acoes select { flex: 1 1 150px; }
+  .acoes button { flex: 1 1 auto; }
+  #painel > .acoes button { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
