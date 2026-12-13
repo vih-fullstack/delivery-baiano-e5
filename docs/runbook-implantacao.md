@@ -6,12 +6,12 @@ Objetivo: clonar a versão revisada, subir Docker + Nginx/HTTPS, verificar o ess
 
 - **Banco novo:** utilizar db/schema.sql e db/seed.sql em um banco vazio de teste. A compatibilidade deve ser validada.
 - **Banco existente:** realizar backup e validar db/migrar-supabase.sql em uma copia descartavel antes de aplicar a migracao. Nao executar scripts historicos no banco da equipe.
-- A tag v1.1.0 foi validada localmente. Caso haja uma versão posterior, utilize a nova tag aprovada pela equipe.
+- A versão v1.2.1 é candidata à apresentação. Utilize a tag somente após a validação e publicação; até lá, a v1.2.0 permanece disponível.
 
 ```bash
 git clone https://github.com/vih-fullstack/delivery-baiano-e5.git
 cd delivery-baiano-e5
-git checkout v1.2.0
+git checkout v1.2.1
 git rev-parse --short HEAD
 cp .env.example .env
 ```
@@ -36,6 +36,7 @@ Abra `https://localhost:8443`. O aviso do certificado autoassinado é esperado *
 ```bash
 curl -si http://localhost:8080/
 curl -ksi https://localhost:8443/produtos
+curl -ksi https://localhost:8443/bairros
 curl -ksi https://localhost:8443/pedidos
 curl -ksi https://localhost:8443/saude
 ```

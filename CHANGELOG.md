@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [1.2.1] - Candidata à apresentação (13/12/2026)
+
+- Consulta pública de bairros no PostgreSQL e método PUT administrativo de produtos.
+- Atualização da matriz de permissões, documentação da API e retrospectivas.
+- Correção do script de teste do serviço de pedidos.
+- Evidência anterior à alteração de versão: 21 testes automatizados aprovados e validação manual das novas rotas em banco local.
+- Pendente: nova execução dos testes e verificação HTTPS da versão 1.2.1; confirmação das revisões e da retrospectiva pela equipe.
+
 ## [1.2.0] - Candidata a entrega final
 
 ### Adicionado
