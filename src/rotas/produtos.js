@@ -110,6 +110,13 @@ rotas.post("/admin/produtos", ...admin, async (req, res) => {
     const dados = validar(req.body, false);
     res.status(201).json(await gravar(() => repositorio.salvar(dados)));
 });
+rotas.put("/admin/produtos/:id", ...admin, async (req, res) => {
+    const id = lerId(req.params.id);
+    const dados = validar(req.body, false);
+    const produto = await gravar(() => repositorio.atualizar(id, dados));
+    res.json(encontrado(produto, id));
+});
+
 rotas.patch("/admin/produtos/:id", ...admin, async (req, res) => {
     const id = lerId(req.params.id);
     const dados = validar(req.body, true);

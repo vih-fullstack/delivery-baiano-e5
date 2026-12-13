@@ -9,11 +9,13 @@ Referência da versão de integração final. Para resultados observados e limit
 | Método e caminho | Acesso | Resposta de sucesso / comportamento |
 |---|---|---|
 | `GET /saude` | Público | 200 quando a API e o banco estão disponíveis; 503 se o banco estiver indisponível. Retorna status, versao, banco e horario. |
+| `GET /bairros` | Público | 200, lista os bairros e as taxas em centavos diretamente do PostgreSQL. |
 | `GET /produtos` | Público | 200, pratos ativos do PostgreSQL, inclusive os ativos com estoque zero; preço em centavos. |
 | `GET /produtos/:id` | Público | 200 para produto ativo; 404 se inexistente ou inativo. |
 | `GET /admin/produtos` | Admin | 200, lista completa, incluindo inativos. |
 | `GET /admin/produtos/:id` | Admin | 200, detalhe do produto, mesmo inativo. |
 | `POST /admin/produtos` | Admin | 201, cria um produto. |
+| `PUT /admin/produtos/:id` | Admin | 200, atualiza os dados obrigatórios do produto. |
 | `PATCH /admin/produtos/:id` | Admin | 200, edita os campos enviados. |
 | `DELETE /admin/produtos/:id` | Admin | 204, desativa sem apagar o histórico. |
 | `POST /auth/cadastro` | Público | 201, cria perfil cliente; não devolve senha nem hash. |
