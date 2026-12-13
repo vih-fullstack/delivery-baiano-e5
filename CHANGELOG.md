@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [1.2.2] - Candidata à demonstração
+
+- Relógio simulado opcional na área administrativa, desativado por padrão.
+- Testes e validação no Docker pendentes.
+
 ## [1.2.1] - Candidata à apresentação (13/12/2026)
 
 - Consulta pública de bairros no PostgreSQL e método PUT administrativo de produtos.
