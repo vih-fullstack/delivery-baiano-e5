@@ -65,7 +65,7 @@
     </section>
     <section id="area-pedido" aria-label="Pedido" hidden>
       <form id="pedido" method="post">
-        <p id="cliente"></p>
+        <p id="cliente"></p><p id="aviso-demo" role="status" hidden></p>
         <fieldset>
           <legend>Entrega</legend>
           <p><label for="bairro">Bairro</label>
@@ -297,6 +297,12 @@ id("lista-pedidos").replaceChildren();
       if (!token || id("enviar").disabled) return;
       const acesso = token;
       const dados = montarPedido();
+      try {
+        const demo = await api("/demonstracao");
+        id("aviso-demo").hidden = demo.hora === null;
+        id("aviso-demo").textContent = demo.hora === null ? "" : "Modo de demonstração: " + String(demo.hora).padStart(2,"0") + ":00";
+        if (demo.hora !== null) dados.hora = demo.hora;
+      } catch (erro) { avisar("msg-pedido", erro.message, true); return; }
       if (!dados.itens.length) {
         avisar("msg-pedido", "Escolha pelo menos um prato.", true);
         return;
@@ -311,7 +317,7 @@ id("lista-pedidos").replaceChildren();
       try {
         if (!confirmar) {
           const valores = await api("/pedidos/cotacao", { acesso, dados });
-          if (chave !== JSON.stringify(montarPedido())) {
+          if (chave !== JSON.stringify({ ...montarPedido(), hora: dados.hora })) {
             invalidarCotacao();
             avisar("msg-pedido", "O pedido mudou. Calcule o total novamente.");
             return;
