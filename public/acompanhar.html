@@ -192,9 +192,7 @@ function montarPedido(p, aberto) {
   detalhe(cartao, "Taxa de entrega", valor(valores?.taxa));
   detalhe(cartao, "Desconto", valores?.desconto == null ? "Não informado" :
     valores.desconto > 0 ? "− " + valor(valores.desconto) : valor(0));
-  if (valores?.taxa !== undefined) {
-    cartao.append(criar("p", "Entrega e desconto reconstituídos pelas regras da compra e pelo total registrado.", "nota-valores"));
-  } else {
+  if (valores?.taxa === undefined) {
     cartao.append(criar("p", "O histórico não contém dados suficientes para detalhar a entrega e o desconto.", "nota-valores"));
   }
 
