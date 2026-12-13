@@ -23,6 +23,8 @@ main { max-width: 800px; }
   padding: 10px 0;
   border-bottom: 1px solid #eee;
 }
+.nota-valores { font-size: 12px; color: #595959; margin: 8px 0; }
+.detalhe strong { text-align: right; }
 .etapa {
   padding: 12px;
   margin: 8px 0;
@@ -127,6 +129,18 @@ function detalhe(pai, nome, texto) {
   pai.append(linha);
 }
 
+// Tarifas históricas da versão 1.2.2. Não consultar preços atuais do cardápio.
+const taxasHistoricas = new Map([["Rio Vermelho",500],["Barra",600],["Pituba",700],["Itapuã",900]]);
+function detalharValores(p, itens) {
+  if (!itens.length || !itens.every(i => Number.isSafeInteger(i.precoUnitario) && i.precoUnitario >= 0 && Number.isSafeInteger(i.qtd) && i.qtd > 0)) return null;
+  const subtotal = itens.reduce((s,i) => s + i.qtd * i.precoUnitario,0);
+  const taxa = taxasHistoricas.get(p.bairro);
+  if (taxa === undefined || !Number.isSafeInteger(p.total)) return { subtotal };
+  const desconto = subtotal + taxa - p.total;
+  if (desconto !== 0 && desconto !== Math.round(subtotal / 10)) return { subtotal };
+  return { subtotal, taxa, desconto };
+}
+
 function sair() {
   sessionStorage.removeItem("donaJuToken");
   lista.replaceChildren();
@@ -169,17 +183,19 @@ function montarPedido(p, aberto) {
   const itens = Array.isArray(p.itens) ? p.itens : [];
   for (const item of itens) {
     detalhe(cartao,
-      item.qtd + "x " + item.nome,
-      valor(item.qtd * item.precoUnitario));
+      item.qtd + " × " + item.nome + " (" + valor(item.precoUnitario) + " cada)",
+      item.precoUnitario == null ? "Não informado" : valor(item.qtd * item.precoUnitario));
   }
 
-  if (itens.length && itens.every(item =>
-      item.precoUnitario != null &&
-      Number.isFinite(Number(item.precoUnitario)) &&
-      Number.isFinite(Number(item.qtd)))) {
-    const subtotal = itens.reduce((s, i) =>
-      s + i.qtd * i.precoUnitario, 0);
-    detalhe(cartao, "Subtotal dos pratos", valor(subtotal));
+  const valores = detalharValores(p, itens);
+  detalhe(cartao, "Subtotal dos pratos", valor(valores?.subtotal));
+  detalhe(cartao, "Taxa de entrega", valor(valores?.taxa));
+  detalhe(cartao, "Desconto", valores?.desconto == null ? "Não informado" :
+    valores.desconto > 0 ? "− " + valor(valores.desconto) : valor(0));
+  if (valores?.taxa !== undefined) {
+    cartao.append(criar("p", "Entrega e desconto reconstituídos pelas regras da compra e pelo total registrado.", "nota-valores"));
+  } else {
+    cartao.append(criar("p", "O histórico não contém dados suficientes para detalhar a entrega e o desconto.", "nota-valores"));
   }
 
   detalhe(cartao, "Bairro", p.bairro || "Não informado");
