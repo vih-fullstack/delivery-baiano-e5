@@ -297,13 +297,15 @@ id("lista-pedidos").replaceChildren();
       if (!token || id("enviar").disabled) return;
       const acesso = token;
       const dados = montarPedido();
+      id("enviar").disabled = true;
       try {
         const demo = await api("/demonstracao");
         id("aviso-demo").hidden = demo.hora === null;
         id("aviso-demo").textContent = demo.hora === null ? "" : "Modo de demonstração: " + String(demo.hora).padStart(2,"0") + ":00";
         if (demo.hora !== null) dados.hora = demo.hora;
-      } catch (erro) { avisar("msg-pedido", erro.message, true); return; }
+      } catch (erro) { avisar("msg-pedido", erro.message, true); id("enviar").disabled = !token; return; }
       if (!dados.itens.length) {
+        id("enviar").disabled = !token;
         avisar("msg-pedido", "Escolha pelo menos um prato.", true);
         return;
       }
