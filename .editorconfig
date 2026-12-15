@@ -1,0 +1,13 @@
+# Diz ao editor como formatar os arquivos deste projeto.
+# No VS Code, instale a extensão "EditorConfig for VS Code" para ele seguir estas regras sozinho.
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
