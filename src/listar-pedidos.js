@@ -1,6 +1,6 @@
 
- // src/listar-pedidos.js - lê os pedidos gravados no arquivo
- // Rodar: node src/listar-pedidos.js
+// src/listar-pedidos.js - lê os pedidos gravados no arquivo
+// Rodar: node src/listar-pedidos.js
 
 import { listar, buscarPorId } from "./repositories/pedidoArquivoRepository.js";
 
