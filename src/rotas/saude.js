@@ -12,21 +12,21 @@ const { version } = JSON.parse(readFileSync(arquivo, "utf8"));
 const rotas = Router();
 
 rotas.get("/saude", async (req, res) => {
-  const resposta = {
-    status: "ok",
-    versao: version,
-    banco: "ok",
-    horario: new Date().toISOString(),
-  };
-  try {
-    await pool.query("SELECT 1"); // a consulta mais simples que existe
-  } catch (erro) {
-    console.error("saude: o banco não respondeu:", erro.message || erro.code); // o detalhe fica no log
-    resposta.status = "com problema";
-    resposta.banco = "fora do ar";
-    return res.status(503).json(resposta); // 503: serviço indisponível
-  }
-  res.json(resposta);
+    const resposta = {
+        status: "ok",
+        versao: version,
+        banco: "ok",
+        horario: new Date().toISOString(),
+    };
+    try {
+        await pool.query("SELECT 1"); // a consulta mais simples que existe
+    } catch (erro) {
+        console.error("saude: o banco não respondeu:", erro.message || erro.code); // o detalhe fica no log
+        resposta.status = "com problema";
+        resposta.banco = "fora do ar";
+        return res.status(503).json(resposta); // 503: serviço indisponível
+    }
+    res.json(resposta);
 });
 
 export default rotas;

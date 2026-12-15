@@ -29,11 +29,11 @@ export async function salvar(dados) {
     const pedidos = await listar();
     const maiorId = pedidos.reduce((maior, pedido) => Math.max(maior, pedido.id), 0);
     const novo = {
-    id: maiorId + 1,
-    criadoEm: new Date().toISOString(),
-    status: "recebido",
-    ...dados,
-};
+        id: maiorId + 1,
+        criadoEm: new Date().toISOString(),
+        status: "recebido",
+        ...dados,
+    };
     pedidos.push(novo);
     await mkdir(PASTA, { recursive: true });
     await writeFile(ARQUIVO, JSON.stringify(pedidos, null, 2), "utf-8");
@@ -42,14 +42,14 @@ export async function salvar(dados) {
 
 // Troca só o status do pedido e grava; devolve o pedido, ou undefined se não existe
 export async function atualizarStatus(id, status) {
-  const pedidos = await listar();
-  const pedido = pedidos.find((p) => p.id === id);
-  if (!pedido) {
-    return undefined;
-  }
-  pedido.status = status;
-  await writeFile(ARQUIVO, JSON.stringify(pedidos, null, 2), "utf-8");
-  return pedido;
+    const pedidos = await listar();
+    const pedido = pedidos.find((p) => p.id === id);
+    if (!pedido) {
+        return undefined;
+    }
+    pedido.status = status;
+    await writeFile(ARQUIVO, JSON.stringify(pedidos, null, 2), "utf-8");
+    return pedido;
 }
 
 // LGPD: remove o nome do cliente dos pedidos

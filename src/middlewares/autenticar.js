@@ -6,29 +6,29 @@ import { buscarPorId } from "../repositories/usuarioPgRepository.js";
 
 // Cabeçalho esperado: Authorization: Bearer <token>
 export async function autenticar(req, res, next) {
-  const [tipo, token] = (req.headers.authorization ?? "").split(" ");
-  let dados;
+    const [tipo, token] = (req.headers.authorization ?? "").split(" ");
+    let dados;
 
-  if (tipo !== "Bearer" || !token) {
-    throw new ErroNaoAutenticado("faça login para continuar");
-  }
+    if (tipo !== "Bearer" || !token) {
+        throw new ErroNaoAutenticado("faça login para continuar");
+    }
 
-  try {
-    dados = jwt.verify(token, SEGREDO_JWT);
-  } catch {
-    throw new ErroNaoAutenticado("token inválido ou vencido");
-  }
+    try {
+        dados = jwt.verify(token, SEGREDO_JWT);
+    } catch {
+        throw new ErroNaoAutenticado("token inválido ou vencido");
+    }
 
-  const usuario = await buscarPorId(dados.id);
+    const usuario = await buscarPorId(dados.id);
 
-  if (!usuario || usuario.removidoEm) {
-    throw new ErroNaoAutenticado("usuário não existe mais");
-  }
+    if (!usuario || usuario.removidoEm) {
+        throw new ErroNaoAutenticado("usuário não existe mais");
+    }
 
-  req.usuario = {
-    id: usuario.id,
-    perfil: usuario.perfil
-  };
+    req.usuario = {
+        id: usuario.id,
+        perfil: usuario.perfil
+    };
 
-  next();
+    next();
 }

@@ -5,61 +5,61 @@ import dayjs from "dayjs";
 import pool from "./db.js";
 
 const TABELAS = [
-  "usuarios",
-  "produtos",
-  "bairros",
-  "cupons",
-  "pedidos"
+    "usuarios",
+    "produtos",
+    "bairros",
+    "cupons",
+    "pedidos"
 ];
 
 let conexao;
 
 try {
-  conexao = await pool.connect();
+    conexao = await pool.connect();
 
-  await conexao.query(
-    "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
-  );
-
-  const copia = {
-    feitoEm: new Date().toISOString(),
-    tabelas: {}
-  };
-
-  for (const tabela of TABELAS) {
-    const { rows } = await conexao.query(
-      `SELECT * FROM public.${tabela} ORDER BY id`
+    await conexao.query(
+        "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
     );
 
-    copia.tabelas[tabela] = rows;
-    console.log(`${tabela}: ${rows.length} linhas`);
-  }
+    const copia = {
+        feitoEm: new Date().toISOString(),
+        tabelas: {}
+    };
 
-  await conexao.query("COMMIT");
+    for (const tabela of TABELAS) {
+        const { rows } = await conexao.query(
+            `SELECT * FROM public.${tabela} ORDER BY id`
+        );
 
-  await mkdir("backups", {
-    recursive: true,
-    mode: 0o700
-  });
+        copia.tabelas[tabela] = rows;
+        console.log(`${tabela}: ${rows.length} linhas`);
+    }
 
-  const nome = `backups/backup-${dayjs().format("YYYY-MM-DD-HH[h]mmss-SSS")}.json`;
+    await conexao.query("COMMIT");
 
-  await writeFile(nome, JSON.stringify(copia, null, 2), {
-    mode: 0o600,
-    flag: "wx"
-  });
+    await mkdir("backups", {
+        recursive: true,
+        mode: 0o700
+    });
 
-  console.log("backup salvo em", nome);
+    const nome = `backups/backup-${dayjs().format("YYYY-MM-DD-HH[h]mmss-SSS")}.json`;
+
+    await writeFile(nome, JSON.stringify(copia, null, 2), {
+        mode: 0o600,
+        flag: "wx"
+    });
+
+    console.log("backup salvo em", nome);
 
 } catch (erro) {
-  if (conexao) {
-    await conexao.query("ROLLBACK").catch(() => {});
-  }
+    if (conexao) {
+        await conexao.query("ROLLBACK").catch(() => {});
+    }
 
-  console.log("o backup falhou:", erro.message);
-  process.exitCode = 1;
+    console.log("o backup falhou:", erro.message);
+    process.exitCode = 1;
 
 } finally {
-  if (conexao) conexao.release();
-  await pool.end();
+    if (conexao) conexao.release();
+    await pool.end();
 }
