@@ -28,7 +28,7 @@ O ambiente local usado nesses exercícios requer Node.js 26.
 - Abra `public/index.html` no navegador para visualizar o cardápio.
 - Use o link **Fazer Pedido** para acessar `public/pedido.html`.
 - Execute `node src/calculo.js` para testar o cálculo do pedido no terminal.
-- Execute `node bugs.js` para conferir a atividade de depuração.
+- Execute `node exercicios/bugs.js` para conferir a atividade de depuração.
 
 ## Situação
 
